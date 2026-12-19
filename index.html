@@ -1,0 +1,1669 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <base target="_top">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-dark: #1e3a8a;
+            --accent-vivid: #f97316;
+            --bg-gradient: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+            --card-white: #ffffff;
+            --text-main: #0f172a;
+            --text-sub: #475569;
+            --danger: #dc2626;
+            --success: #059669;
+            --warn: #d97706;
+            --input-blue: #2563eb;
+        }
+
+        body { font-family: 'Inter', sans-serif; margin: 0; padding: 15px; background: var(--bg-gradient); display: flex; flex-direction: column; align-items: center; min-height: 100vh; color: var(--text-main); box-sizing: border-box; }
+        
+        .card { width: 100%; max-width: 440px; background: var(--card-white); padding: 24px; border-radius: 24px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); margin-top: 10px; border: 1px solid rgba(255,255,255,0.8); box-sizing: border-box; transition: max-width 0.25s ease; }
+        .card.wide { max-width: 840px; }
+        
+        .logo-container { text-align: center; margin-bottom: 16px; }
+        .logo-container img { width: 140px; height: auto; }
+
+        /* LOGIN STYLES */
+        .login-subtitle { text-align: center; font-size: 12px; color: var(--text-sub); margin: 6px 0 20px; }
+        .btn-login { width: 100%; padding: 14px; border-radius: 14px; font-size: 14px; font-weight: 700; cursor: pointer; border: none; background: var(--primary-dark); color: white; text-transform: uppercase; box-shadow: 0 10px 15px -3px rgba(30, 58, 138, 0.25); transition: 0.2s; margin-top: 6px; }
+        .btn-login:hover { opacity: 0.95; }
+        .btn-login:disabled { opacity: 0.6; cursor: not-allowed; }
+        .login-error { color: var(--danger); background: #fef2f2; border: 1px solid #fecaca; padding: 10px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; text-align: center; margin-top: 12px; }
+
+        .user-bar { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--text-sub); margin-bottom: 12px; padding: 6px 10px; background: #f8fafc; border-radius: 10px; border: 1px solid #e2e8f0; }
+        .btn-logout { background: transparent; border: none; color: var(--danger); font-weight: 700; font-size: 11px; cursor: pointer; text-transform: uppercase; padding: 2px 6px; }
+        .btn-logout:hover { text-decoration: underline; }
+
+        /* EYE-CATCHING TABS */
+        .tabs { 
+            display: flex; 
+            background: #f1f5f9; 
+            padding: 4px; 
+            border-radius: 18px; 
+            margin-bottom: 24px; 
+            border: 1px solid #e2e8f0; 
+            overflow-x: auto;
+            gap: 4px;
+        }
+        .tab-btn { 
+            flex: 1; 
+            padding: 12px 6px; 
+            border: none; 
+            border-radius: 14px; 
+            cursor: pointer; 
+            font-weight: 700; 
+            font-size: 10px; 
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
+            background: transparent; 
+            color: var(--text-sub); 
+            white-space: nowrap;
+            text-transform: uppercase;
+        }
+        .tab-btn:hover { background: rgba(255,255,255,0.5); color: var(--primary-dark); }
+        .tab-btn.active { 
+            background: var(--primary-dark); 
+            color: white; 
+            box-shadow: 0 10px 15px -3px rgba(30, 58, 138, 0.3); 
+            transform: scale(1.02);
+            z-index: 2;
+        }
+
+        .header { text-align: center; margin-bottom: 20px; }
+        h2 { margin: 0; font-size: 19px; font-weight: 800; color: var(--primary-dark); text-transform: uppercase; }
+
+        .input-group { margin-bottom: 14px; }
+        label { display: block; font-weight: 700; margin-bottom: 5px; font-size: 11px; color: var(--text-sub); text-transform: uppercase; }
+        input, select { width: 100%; padding: 11px; border: 2px solid #e2e8f0; border-radius: 12px; box-sizing: border-box; font-size: 14px; font-weight: 700; background: #f8fafc; color: var(--input-blue); font-family: inherit; }
+        input:focus, select:focus { border-color: var(--primary-dark); outline: none; background: white; }
+
+        .results { margin-top: 20px; display: flex; flex-direction: column; gap: 10px; }
+        .res-grid-round { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 5px; }
+        .circle-item { display: flex; flex-direction: column; align-items: center; justify-content: center; aspect-ratio: 1/1; border-radius: 50%; padding: 10px; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .circle-open { background: #ecfdf5; border: 2px solid var(--success); color: var(--success); }
+        .circle-frozen { background: #fef2f2; border: 2px solid var(--danger); color: var(--danger); }
+        .circle-pct { background: #fff7ed; border: 2px solid var(--accent-vivid); color: var(--accent-vivid); }
+
+        .circle-label { font-size: 9px; font-weight: 800; text-transform: uppercase; margin-bottom: 2px; }
+        .circle-value { font-size: 20px; font-weight: 800; line-height: 1; }
+        .circle-unit { font-size: 10px; font-weight: 700; margin-top: 2px; }
+
+        .style-important { background: var(--primary-dark); color: white; padding: 18px; border-radius: 18px; text-align: center; box-shadow: 0 10px 15px -3px rgba(30, 58, 138, 0.2); }
+        .style-gray { background-color: #f1f5f9; border: 1px solid #e2e8f0; padding: 15px; border-radius: 18px; text-align: center; }
+        
+        .res-label-small { font-size: 10px; font-weight: 800; text-transform: uppercase; margin-bottom: 4px; display: block; letter-spacing: 0.5px; }
+        .res-value-large { font-size: 26px; font-weight: 800; }
+
+        /* TROUBLESHOOTING TAB STYLES */
+        .ts-subtitle { text-align: center; font-size: 11px; color: var(--text-sub); margin-top: 4px; font-weight: 600; }
+        .ts-controls { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 14px; }
+        @media (min-width: 640px) {
+            .ts-controls { grid-template-columns: 1fr 1fr; }
+        }
+
+        .ts-active-banner { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+        .ts-badge { font-size: 10px; font-weight: 800; text-transform: uppercase; padding: 4px 8px; border-radius: 6px; background: var(--primary-dark); color: #fff; display: inline-block; margin-bottom: 4px; }
+        .ts-problem-title { font-size: 15px; font-weight: 800; color: var(--text-main); margin: 0; }
+        .ts-nav-btns { display: flex; gap: 6px; }
+        .ts-nav-btn { font-size: 11px; font-weight: 700; padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: var(--text-main); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+        .ts-nav-btn:hover { background: #f1f5f9; }
+        .ts-nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        .ts-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+        @media (min-width: 640px) {
+            .ts-grid { grid-template-columns: 5fr 7fr; }
+        }
+        .ts-panel { border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; background: #fff; }
+        .ts-panel-head { padding: 10px 14px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--primary-dark); }
+        .ts-panel-body { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+        .ts-item { display: flex; align-items: flex-start; gap: 8px; padding: 10px; border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; font-size: 13px; line-height: 1.45; color: var(--text-main); text-align: left; }
+        .ts-cause-btn { width: 100%; cursor: pointer; font-family: inherit; transition: 0.15s; }
+        .ts-cause-btn:hover { border-color: var(--primary-dark); background: #fff; }
+        .ts-cause-btn.selected { background: #fffbeb; border-color: #f59e0b; box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25); }
+        .ts-remedy-item.matched { background: #eff6ff; border-color: var(--primary-dark); box-shadow: 0 0 0 2px rgba(30, 58, 138, 0.18); }
+        .ts-key { font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 5px; flex-shrink: 0; margin-top: 1px; }
+        .ts-key-cause { background: #fef3c7; color: #92400e; }
+        .ts-key-remedy { background: var(--primary-dark); color: #fff; }
+
+        .ts-search-results { margin-bottom: 14px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px; background: #f8fafc; max-height: 180px; overflow-y: auto; }
+        .ts-search-item { width: 100%; text-align: left; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; margin-top: 6px; cursor: pointer; font-family: inherit; }
+        .ts-search-item:hover { border-color: var(--primary-dark); }
+        .ts-search-sec { font-size: 10px; font-weight: 800; color: var(--primary-dark); }
+        .ts-search-title { font-size: 12px; font-weight: 700; color: var(--text-main); }
+
+        /* PELLETS QUALITY TAB STYLES */
+        .pq-toolbar { display: flex; gap: 8px; margin-bottom: 14px; align-items: center; flex-wrap: wrap; }
+        .pq-toolbar input[type="search"] { flex: 1; min-width: 180px; }
+        .pq-btn-showall { padding: 11px 14px; border-radius: 12px; border: 2px solid var(--primary-dark); background: #fff; color: var(--primary-dark); font-size: 12px; font-weight: 800; cursor: pointer; text-transform: uppercase; white-space: nowrap; }
+        .pq-btn-showall:hover { background: var(--primary-dark); color: #fff; }
+        .pq-count { font-size: 11px; font-weight: 700; color: var(--text-sub); margin-bottom: 10px; }
+
+        .pq-list { display: flex; flex-direction: column; gap: 12px; }
+        .pq-card { border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+        .pq-card-head { background: var(--primary-dark); color: #fff; padding: 10px 14px; font-size: 13px; font-weight: 800; }
+        .pq-card-head.good { background: var(--success); }
+        .pq-card-body { display: grid; grid-template-columns: 1fr; gap: 12px; padding: 12px; align-items: start; }
+        @media (min-width: 640px) {
+            .pq-card-body { grid-template-columns: 190px 1fr 1fr; }
+        }
+        .pq-photo-box { background: #0f172a; border-radius: 10px; overflow: hidden; display: flex; align-items: center; justify-content: center; min-height: 120px; border: 1px solid #cbd5e1; }
+        .pq-photo-box img { width: 100%; height: auto; display: block; object-fit: contain; max-height: 180px; }
+        .pq-no-photo { font-size: 11px; color: #94a3b8; font-weight: 600; text-align: center; padding: 12px; }
+        .pq-col-title { font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--primary-dark); margin-bottom: 6px; letter-spacing: 0.4px; }
+        .pq-col-text { font-size: 12px; line-height: 1.5; color: var(--text-main); white-space: pre-line; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; min-height: 44px; }
+
+        /* BSG ERROR CODE TAB STYLES */
+        .bsg-controls-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px; }
+        .bsg-search-wrap { position: relative; }
+        .bsg-clear-btn { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border: none; background: transparent; color: var(--text-sub); font-size: 20px; display: none; align-items: center; justify-content: center; cursor: pointer; }
+        .bsg-clear-btn.visible { display: flex; }
+        .bsg-ac-list { position: absolute; left: 0; right: 0; top: calc(100% + 4px); background: #fff; border: 1.5px solid var(--primary-dark); border-radius: 12px; box-shadow: 0 10px 24px rgba(15, 41, 66, 0.16); max-height: 260px; overflow-y: auto; z-index: 30; display: none; }
+        .bsg-ac-list.open { display: block; }
+        .bsg-ac-item { width: 100%; text-align: left; background: transparent; border: none; border-bottom: 1px solid #e2e8f0; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; color: var(--text-main); font-family: inherit; }
+        .bsg-ac-item:hover { background: #eff6ff; }
+        .bsg-ac-code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-weight: 800; font-size: 13px; color: var(--primary-dark); }
+        .bsg-ac-detail { font-size: 12px; color: var(--text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .bsg-chip-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; margin-bottom: 10px; }
+        .bsg-chip { flex-shrink: 0; padding: 7px 12px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff; color: var(--text-sub); font-size: 11px; font-weight: 700; cursor: pointer; }
+        .bsg-chip.active { background: var(--primary-dark); border-color: var(--primary-dark); color: #fff; }
+        .bsg-chip.sev-alarm.active { background: var(--danger); border-color: var(--danger); color: #fff; }
+        .bsg-chip.sev-warn.active { background: var(--warn); border-color: var(--warn); color: #fff; }
+
+        .bsg-detail-card { border: 1px solid #cbd5e1; border-radius: 16px; overflow: hidden; background: #fff; box-shadow: 0 2px 8px rgba(15, 41, 66, 0.06); margin-bottom: 12px; }
+        .bsg-detail-card.is-alarm { border-top: 4px solid var(--danger); }
+        .bsg-detail-card.is-warn { border-top: 4px solid var(--warn); }
+        .bsg-detail-card.is-unknown { border-top: 4px solid #64748b; }
+        .bsg-detail-head { padding: 14px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+        .bsg-detail-card.is-alarm .bsg-detail-head { background: #fef2f2; border-bottom-color: #fecaca; }
+        .bsg-detail-card.is-warn .bsg-detail-head { background: #fffbeb; border-bottom-color: #fde68a; }
+        .bsg-detail-code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 21px; font-weight: 800; color: var(--primary-dark); word-break: break-word; }
+        .bsg-detail-card.is-alarm .bsg-detail-code,
+        .bsg-detail-card.is-warn .bsg-detail-code { color: var(--danger); }
+        .bsg-badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; margin-right: 6px; margin-top: 6px; border: 1px solid transparent; }
+        .bsg-badge-a { background: #fef2f2; color: var(--danger); border-color: #fecaca; }
+        .bsg-badge-w { background: #fffbeb; color: var(--danger); border-color: #fde68a; }
+        .bsg-badge-u { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+        .bsg-badge-sub { background: #e0e7ff; color: var(--primary-dark); font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+        .bsg-sec { padding: 12px 14px; border-bottom: 1px solid #e2e8f0; }
+        .bsg-sec:last-of-type { border-bottom: none; }
+        .bsg-sec.is-message-alarm { background: #fef2f2; color: var(--danger); }
+        .bsg-sec.is-message-warn { background: #fffbeb; color: var(--danger); }
+        .bsg-sec-title { display: inline-block; font-size: 11px; font-weight: 800; text-transform: uppercase; color: #111827; background: #ffff00; padding: 2px 7px; border-radius: 4px; margin-bottom: 6px; }
+        .bsg-sec-body { font-size: 14px; white-space: pre-wrap; word-break: break-word; line-height: 1.5; }
+        .bsg-checklist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+        .bsg-check-item { display: flex; align-items: flex-start; gap: 9px; padding: 10px 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; cursor: pointer; font-size: 13px; }
+        .bsg-check-item.checked { background: #f0fdf4; border-color: #bbf7d0; text-decoration: line-through; color: #64748b; }
+        .bsg-nav { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; padding: 10px 12px; background: #f8fafc; border-top: 1px solid #e2e8f0; }
+        .bsg-panel { border: 1px solid #e2e8f0; border-radius: 14px; padding: 12px; background: #fff; margin-bottom: 12px; }
+        .bsg-pill-grid { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+        .bsg-pill { padding: 6px 10px; border-radius: 999px; border: 1px solid #cbd5e1; background: #f8fafc; color: var(--primary-dark); font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; font-weight: 700; cursor: pointer; }
+        mark.bsg-hit { background: #fef08a; color: #111827; padding: 0 2px; border-radius: 2px; }
+
+        /* MAINTENANCE TAB STYLES */
+        .mnt-manual-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 14px; }
+        @media (min-width: 640px) {
+            .mnt-manual-grid { grid-template-columns: 1fr 1fr; }
+        }
+        .mnt-manual-card { border: 1px solid #cbd5e1; border-radius: 16px; padding: 14px; background: #f8fafc; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+        .mnt-manual-title { font-size: 14px; font-weight: 800; color: var(--primary-dark); margin: 0 0 4px; }
+        .mnt-manual-desc { font-size: 12px; color: var(--text-sub); line-height: 1.45; margin: 0; }
+        .mnt-manual-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .mnt-btn-primary { background: var(--primary-dark); color: #fff; border: none; border-radius: 10px; padding: 8px 12px; font-size: 11px; font-weight: 700; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+        .mnt-btn-primary:hover { opacity: 0.92; }
+        .mnt-safety-box { background: #fef2f2; border: 1px solid #fecaca; border-left: 4px solid var(--danger); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; font-size: 12px; color: #7f1d1d; line-height: 1.5; }
+        .mnt-group { border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; background: #fff; margin-bottom: 12px; }
+        .mnt-group-head { background: #f1f5f9; border-bottom: 1px solid #e2e8f0; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; color: var(--primary-dark); text-transform: uppercase; }
+        .mnt-group-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+        .mnt-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc; cursor: pointer; font-size: 13px; }
+        .mnt-row.checked { background: #f0fdf4; border-color: #bbf7d0; color: #64748b; text-decoration: line-through; }
+        .mnt-interval { flex-shrink: 0; font-size: 10px; font-weight: 800; text-transform: uppercase; padding: 4px 8px; border-radius: 999px; background: #e0e7ff; color: var(--primary-dark); text-decoration: none; }
+        .mnt-preview-wrap { border: 1px solid #cbd5e1; border-radius: 14px; overflow: hidden; background: #0f172a; margin-bottom: 14px; }
+        .mnt-preview-bar { background: #f8fafc; border-bottom: 1px solid #e2e8f0; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 700; color: var(--primary-dark); }
+        .mnt-preview-frame { width: 100%; height: 420px; border: none; display: block; background: #fff; }
+
+        /* ACTION BUTTONS (3 COLUMNS: RESET, COPY REPORT, PDF REPORT) */
+        .button-group { margin-top: 24px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+        button.action-btn { padding: 13px 8px; border-radius: 14px; font-size: 12px; font-weight: 700; cursor: pointer; border: none; transition: 0.2s; text-transform: uppercase; }
+        button.action-btn:disabled { opacity: 0.65; cursor: wait; }
+        .btn-copy { background: var(--accent-vivid); color: white; box-shadow: 0 4px 14px rgba(249, 115, 22, 0.3); }
+        .btn-clear { background: #f1f5f9; color: var(--text-sub); border: 2px solid #e2e8f0; }
+        .btn-pdf { background: var(--primary-dark); color: white; box-shadow: 0 4px 14px rgba(30, 58, 138, 0.25); }
+
+        /* CENTERED TWO-LINE FOOTER */
+        .interior-footer { 
+            border-top: 1px solid #e2e8f0; 
+            padding-top: 15px; 
+            text-align: center; 
+            font-size: 11px; 
+            color: var(--primary-dark); 
+            font-weight: 600; 
+            line-height: 1.6; 
+            opacity: 0.8;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .footer-line { display: block; width: 100%; }
+        
+        .hidden { display: none !important; }
+
+        /* PDF / PRINT VIEW */
+        #pdf-print-sheet { display: none; }
+
+        @media print {
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            body { background: #fff !important; padding: 0 !important; margin: 0 !important; display: block !important; }
+            .card, #login-card, #app-card { display: none !important; }
+            #pdf-print-sheet {
+                display: block !important;
+                width: 100%;
+                max-width: 760px;
+                margin: 0 auto;
+                padding: 16px;
+                color: #0f172a;
+                font-family: 'Inter', sans-serif;
+                box-sizing: border-box;
+            }
+            .pdf-header { display: flex; align-items: center; gap: 14px; border-bottom: 3px solid #1e3a8a; padding-bottom: 10px; margin-bottom: 16px; }
+            .pdf-logo { width: 110px; height: auto; display: block; flex-shrink: 0; }
+            .pdf-header h1 { margin: 0; font-size: 18px; color: #1e3a8a; text-transform: uppercase; }
+            .pdf-meta { font-size: 11px; color: #475569; margin-top: 4px; }
+            .pdf-pre { white-space: pre-wrap; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; font-size: 12px; line-height: 1.55; }
+            .pdf-pq-card { border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 12px; overflow: hidden; break-inside: avoid; page-break-inside: avoid; }
+            .pdf-pq-title { background: #eff6ff; color: #1e3a8a; border-left: 5px solid #1e3a8a; border-bottom: 1px solid #cbd5e1; padding: 7px 10px; font-size: 12px; font-weight: 800; }
+            .pdf-pq-title.good { background: #ecfdf5; color: #065f46; border-left-color: #059669; }
+            .pdf-pq-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+            .pdf-pq-table td { vertical-align: top; padding: 8px; }
+            .pdf-pq-photo-td { width: 175px; text-align: center; border-right: 1px solid #e2e8f0; background: #f8fafc; }
+            .pdf-pq-img { width: 158px; max-width: 100%; max-height: 150px; height: auto; object-fit: contain; display: block; margin: 0 auto; border-radius: 4px; }
+            .pdf-no-photo { font-size: 10px; color: #64748b; padding: 18px 6px; font-weight: 600; }
+            .pdf-pq-text-td { border-right: 1px solid #e2e8f0; }
+            .pdf-pq-text-td:last-child { border-right: none; }
+            .pdf-col-head { font-size: 9px; font-weight: 800; text-transform: uppercase; color: #1e3a8a; margin-bottom: 4px; }
+            .pdf-col-body { font-size: 11px; line-height: 1.45; white-space: pre-line; color: #0f172a; }
+            .pdf-footer { margin-top: 18px; padding-top: 10px; border-top: 1px solid #cbd5e1; font-size: 10px; color: #475569; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- LOGIN CARD -->
+<div class="card" id="login-card">
+    <div class="logo-container">
+        <img src="https://lh3.googleusercontent.com/d/1c1QHB_kzwqDM_gyaeT5Frh_rFXtzLZ-L" alt="Nordson Logo">
+    </div>
+    <div class="header" style="margin-bottom: 8px;">
+        <h2>Member Login</h2>
+    </div>
+    <p class="login-subtitle">Please sign in to access the Underwater Pelletizer Calculator.</p>
+
+    <form id="login-form" onsubmit="handleLogin(event)">
+        <div class="input-group">
+            <label for="login-user">Login Name</label>
+            <input type="text" id="login-user" placeholder="Enter login name" autocomplete="username" required>
+        </div>
+        <div class="input-group">
+            <label for="login-pass">Password</label>
+            <input type="password" id="login-pass" placeholder="Enter password" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn-login" id="login-btn">Sign In</button>
+        <div id="login-error" class="login-error hidden"></div>
+    </form>
+
+    <div class="interior-footer" style="margin-top: 24px;">
+        <span class="footer-line">Developed by Samanyar Tongnat</span>
+        <span class="footer-line">(Nordson Polymer Processing Systems)</span>
+    </div>
+</div>
+
+<!-- CALCULATOR APP CARD -->
+<div class="card hidden" id="app-card">
+    <div class="user-bar">
+        <span>Signed in as: <strong id="display-user"></strong></span>
+        <button type="button" class="btn-logout" onclick="handleLogout()">Logout</button>
+    </div>
+
+    <div class="logo-container">
+        <img src="https://lh3.googleusercontent.com/d/1c1QHB_kzwqDM_gyaeT5Frh_rFXtzLZ-L" alt="Nordson Logo">
+    </div>
+
+    <div class="tabs">
+        <button id="btn-speed" class="tab-btn active" onclick="switchTab('speed')">⚡ CutterSpeed Calc</button>
+        <button id="btn-hole" class="tab-btn" onclick="switchTab('hole')">● OpenHoles Calc</button>
+        <button id="btn-water" class="tab-btn" onclick="switchTab('water')">🕒 PelletsTravelTime Calc</button>
+        <button id="btn-troubleshooting" class="tab-btn" onclick="switchTab('troubleshooting')">🛠 troubleshooting</button>
+        <button id="btn-quality" class="tab-btn" onclick="switchTab('quality')">🔍 Pellets Quality</button>
+        <button id="btn-bsg" class="tab-btn" onclick="switchTab('bsg')">🚨 BSG Error Code</button>
+        <button id="btn-maint" class="tab-btn" onclick="switchTab('maint')">🧰 Maintenance</button>
+    </div>
+
+    <div id="speed-calc">
+        <div class="header"><h2>Pelletizer Speed Calculator</h2></div>
+        <div class="input-group"><label>1. Please input Number of Blades to be used</label><input type="number" id="s_v1" placeholder="0" oninput="calcSpeed()"></div>
+        <div class="input-group"><label>2. Please input Number of Die Holes to be used</label><input type="number" id="s_v2" placeholder="0" oninput="calcSpeed()"></div>
+        <div class="input-group"><label>3. Please input Required Pellets Weight (gram/100 pellets)</label><input type="number" id="s_v3" placeholder="0.00" oninput="calcSpeed()"></div>
+        <div class="input-group"><label>4. Please input Required input Throughput (kg/hr)</label><input type="number" id="s_v4" placeholder="0" oninput="calcSpeed()"></div>
+        <div class="results">
+            <div class="style-gray"><span class="res-label-small">Throughput per Hole</span><span class="res-value-large" id="s_r1">0.00</span><span style="font-size:12px"> kg/hr</span></div>
+            <div class="style-important"><span class="res-label-small" style="color:rgba(255,255,255,0.7)">Calculated Pelletizer Speed</span><span class="res-value-large" id="s_r2">0</span><span style="font-size:14px"> RPM</span></div>
+        </div>
+    </div>
+
+    <div id="hole-calc" class="hidden">
+        <div class="header"><h2>Die Open Holes Calculator</h2></div>
+        <div class="input-group"><label>1. Please input Number of Blades</label><input type="number" id="h_v1" placeholder="0" oninput="calcHole()"></div>
+        <div class="input-group"><label>2. Please input Total used Die Holes</label><input type="number" id="h_v_total" placeholder="0" oninput="calcHole()"></div>
+        <div class="input-group"><label>3. Please input Actual Pellets Weight (gram/100 pellets)</label><input type="number" id="h_v2" placeholder="0.00" oninput="calcHole()"></div>
+        <div class="input-group"><label>4. Please input Actual Pelletizer Speed (RPM)</label><input type="number" id="h_v3" placeholder="0" oninput="calcHole()"></div>
+        <div class="input-group"><label>5. Please input Actual Throughput (kg/hr)</label><input type="number" id="h_v4" placeholder="0" oninput="calcHole()"></div>
+        
+        <div class="results">
+            <div class="res-grid-round">
+                <div class="circle-item circle-open">
+                    <span class="circle-label">Actual Open Holes</span>
+                    <span class="circle-value" id="h_r1">0</span>
+                    <span class="circle-unit">Holes</span>
+                </div>
+                <div class="circle-item circle-frozen">
+                    <span class="circle-label">Actual Frozen Holes</span>
+                    <span class="circle-value" id="h_r_freeze">0</span>
+                    <span class="circle-unit">Holes</span>
+                </div>
+                <div class="circle-item circle-pct">
+                    <span class="circle-label">% Frozen Holes</span>
+                    <span class="circle-value" id="h_r_pct">0.0</span>
+                    <span class="circle-unit">%</span>
+                </div>
+            </div>
+            <div class="style-gray"><span class="res-label-small">Throughput per Hole</span><span class="res-value-large" id="h_r2">0.00</span><span style="font-size:12px"> kg/hr</span></div>
+        </div>
+    </div>
+
+    <div id="water-calc" class="hidden">
+        <div class="header"><h2>Pellets Travel-Time Calculator</h2></div>
+        <div class="input-group"><label>1. Please input process water pipe diameter (in Inch)</label><input type="number" id="w_v1" placeholder="0.0" oninput="calcWater()"></div>
+        <div class="input-group"><label>2. Please input Process Water Pipe Lenght (in Meter)</label><input type="number" id="w_v2" placeholder="0.0" oninput="calcWater()"></div>
+        <div class="input-group"><label>3. Please input Water flow rate (m3/hr)</label><input type="number" id="w_v3" placeholder="0.0" oninput="calcWater()"></div>
+        
+        <div class="results">
+            <div class="style-important">
+                <span class="res-label-small" style="color:rgba(255,255,255,0.7)">Calculated pellets travelling time</span>
+                <span class="res-value-large" id="w_r1">0.00</span>
+                <span style="font-size:14px"> SECONDS</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="troubleshooting-calc" class="hidden">
+        <div class="header">
+            <h2>NBKG UWP Troubleshooting Guide</h2>
+            <div class="ts-subtitle" id="ts-source-label">Embedded Dataset · 9 Sections · 19 Entries</div>
+        </div>
+
+        <div class="input-group">
+            <label for="ts-search">Quick Search</label>
+            <input type="search" id="ts-search" placeholder="Search causes, remedies, codes..." oninput="onTsSearch()">
+        </div>
+
+        <div id="ts-search-results" class="ts-search-results hidden"></div>
+
+        <div class="ts-controls">
+            <div class="input-group" style="margin-bottom:0;">
+                <label for="ts-main-select">1. Main Item</label>
+                <select id="ts-main-select" onchange="onTsMainChange()"></select>
+            </div>
+            <div class="input-group" style="margin-bottom:0;">
+                <label for="ts-problem-select">2. Problem / Trouble</label>
+                <select id="ts-problem-select" onchange="onTsProblemChange()"></select>
+            </div>
+        </div>
+
+        <div class="ts-active-banner">
+            <div>
+                <span class="ts-badge" id="ts-active-section">9.1 Pellets</span>
+                <p class="ts-problem-title" id="ts-active-title">1. Filaments at the pellets</p>
+            </div>
+            <div class="ts-nav-btns">
+                <button type="button" class="ts-nav-btn" onclick="tsStep(-1)">← Prev</button>
+                <button type="button" class="ts-nav-btn" onclick="tsStep(1)">Next →</button>
+            </div>
+        </div>
+
+        <div class="ts-grid">
+            <div class="ts-panel">
+                <div class="ts-panel-head">
+                    <span>Possible Cause</span>
+                    <button type="button" id="ts-clear-highlight" class="hidden" style="background:none;border:none;color:var(--primary-dark);font-size:10px;font-weight:700;cursor:pointer;text-decoration:underline;" onclick="clearTsHighlight()">Clear</button>
+                </div>
+                <div class="ts-panel-body" id="ts-causes"></div>
+            </div>
+            <div class="ts-panel">
+                <div class="ts-panel-head">
+                    <span>Corrective Action (Remedy)</span>
+                </div>
+                <div class="ts-panel-body" id="ts-remedies"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="quality-calc" class="hidden">
+        <div class="header">
+            <h2>Pellets Quality Issues</h2>
+            <div class="ts-subtitle" id="pq-source-label">Loading from "pellets quality"...</div>
+        </div>
+
+        <div class="pq-toolbar">
+            <input type="search" id="pq-search" placeholder="Search issue, cause, or countermeasure..." oninput="renderPelletsQuality()">
+            <button type="button" class="pq-btn-showall" onclick="showAllPelletsQuality()">Show All</button>
+        </div>
+
+        <div class="pq-count" id="pq-count"></div>
+        <div class="pq-list" id="pq-list"></div>
+    </div>
+
+    <div id="bsg-calc" class="hidden">
+        <div class="header">
+            <h2>Nordson BKG Error Code Lookup</h2>
+            <div class="ts-subtitle" id="bsg-source-label">Loading from "BSG Error Code"...</div>
+        </div>
+
+        <div class="bsg-controls-card">
+            <div class="input-group" style="margin-bottom:0;">
+                <label for="bsgSearchInput">Search Error Code or Keyword <span style="font-weight:500;text-transform:none;">(e.g. BASE_001, SSR)</span></label>
+                <div class="bsg-search-wrap">
+                    <input type="text" id="bsgSearchInput" placeholder="Type code or symptom..." autocomplete="off">
+                    <button type="button" class="bsg-clear-btn" id="bsgClearSearchBtn" aria-label="Clear">&times;</button>
+                    <div class="bsg-ac-list" id="bsgAutocompleteList"></div>
+                </div>
+            </div>
+
+            <div class="input-group" style="margin-bottom:0;">
+                <label for="bsgCodeSelect">All Error Codes Dropdown <span style="font-weight:500;text-transform:none;" id="bsgSelectHint">0 / 0 codes</span></label>
+                <select id="bsgCodeSelect">
+                    <option value="">-- Loading Sheet "BSG Error Code"... --</option>
+                </select>
+            </div>
+            <div id="bsgStatusMsg" class="ts-subtitle" style="text-align:left;"></div>
+        </div>
+
+        <div class="bsg-chip-row" id="bsgSubsystemChips"></div>
+        <div class="bsg-chip-row" id="bsgSeverityChips"></div>
+
+        <div id="bsgDetailContainer" aria-live="polite"></div>
+
+        <div class="bsg-panel hidden" id="bsgRecentCard">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--text-sub);">Recent Lookups</span>
+                <button type="button" id="bsgClearRecentBtn" style="border:none;background:none;color:var(--primary-dark);font-weight:700;font-size:11px;cursor:pointer;">Clear</button>
+            </div>
+            <div class="bsg-pill-grid" id="bsgRecentPills"></div>
+        </div>
+    </div>
+
+    <div id="maint-calc" class="hidden">
+        <div class="header">
+            <h2>Maintenance Instructions</h2>
+            <div class="ts-subtitle">Nordson BKG UWP Pelletizer &amp; Water System Checklists</div>
+        </div>
+
+        <div class="mnt-safety-box">
+            <strong>Safety Warning:</strong> Turn off the mains supply for the complete production line, lock out/tag out (LOTO), allow the machine to cool down, and verify zero pressure/energy before maintenance.
+        </div>
+
+        <div class="mnt-manual-grid">
+            <div class="mnt-manual-card">
+                <div>
+                    <p class="mnt-manual-title">1. Pelletizer (UWP) Maintenance Manual</p>
+                    <p class="mnt-manual-desc">TechnicalManualMaintenanceUWP.pdf — Hydraulic unit, die plate, cutter head, sight glass, bearing housing, electrical &amp; explosion protection.</p>
+                </div>
+                <div class="mnt-manual-actions">
+                    <a class="mnt-btn-primary" href="https://drive.google.com/file/d/12vwy2juCHOh8CNaUz0aThad2mS2G-oY1/view?usp=drive_link" target="_blank" rel="noopener">Open PDF</a>
+                    <button type="button" class="ts-nav-btn" onclick="openMaintPreview('uwp')">Preview</button>
+                </div>
+            </div>
+
+            <div class="mnt-manual-card">
+                <div>
+                    <p class="mnt-manual-title">2. Water System Maintenance Manual</p>
+                    <p class="mnt-manual-desc">TechnicalManualWaterSystem.pdf — Dryer, dryer sieve, rotor, rotor drive, fan, agglomerate catcher, polygon filter &amp; filter band.</p>
+                </div>
+                <div class="mnt-manual-actions">
+                    <a class="mnt-btn-primary" href="https://drive.google.com/file/d/1R-7hhgosAYxebkBTZfEQo20TeCGETmCJ/view?usp=drive_link" target="_blank" rel="noopener">Open PDF</a>
+                    <button type="button" class="ts-nav-btn" onclick="openMaintPreview('water')">Preview</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="mntPreviewBox" class="mnt-preview-wrap hidden">
+            <div class="mnt-preview-bar">
+                <span id="mntPreviewTitle">PDF Preview</span>
+                <button type="button" class="ts-nav-btn" onclick="closeMaintPreview()">Close Preview</button>
+            </div>
+            <iframe id="mntPreviewFrame" class="mnt-preview-frame" title="Maintenance Manual Preview"></iframe>
+        </div>
+
+        <div class="bsg-chip-row" id="mntScopeChips">
+            <button type="button" class="bsg-chip active" data-scope="ALL" onclick="setMaintScope('ALL')">All Manuals</button>
+            <button type="button" class="bsg-chip" data-scope="UWP" onclick="setMaintScope('UWP')">Pelletizer (UWP)</button>
+            <button type="button" class="bsg-chip" data-scope="WATER" onclick="setMaintScope('WATER')">Water System</button>
+        </div>
+
+        <div class="pq-toolbar">
+            <input type="search" id="mntSearch" placeholder="Search maintenance task, component, or interval..." oninput="renderMaintenance()">
+            <button type="button" class="pq-btn-showall" onclick="clearMaintChecks()">Uncheck All</button>
+        </div>
+
+        <div class="pq-count" id="mntCount"></div>
+        <div id="mntList"></div>
+    </div>
+
+    <div class="button-group">
+        <button type="button" class="action-btn btn-clear" onclick="clearForm()">Reset</button>
+        <button type="button" class="action-btn btn-copy" onclick="copyAll()">Copy Report</button>
+        <button type="button" class="action-btn btn-pdf" onclick="exportPdfReport()">PDF Report</button>
+    </div>
+
+    <div class="interior-footer">
+        <span class="footer-line">Developed by Samanyar Tongnat</span>
+        <span class="footer-line">(Nordson Polymer Processing Systems)</span>
+    </div>
+</div>
+
+<!-- DEDICATED PRINT / PDF CONTAINER -->
+<div id="pdf-print-sheet"></div>
+
+<script>
+const NORDSON_LOGO_URL = 'https://lh3.googleusercontent.com/d/1c1QHB_kzwqDM_gyaeT5Frh_rFXtzLZ-L';
+const BSG_STORAGE_ROWS = 'bkg_bsg_error_rows_v1';
+const BSG_STORAGE_REC  = 'bkg_bsg_error_recent_v1';
+const MNT_STORAGE_CHK  = 'bkg_mnt_checked_v1';
+
+const MNT_PDF_LINKS = {
+    uwp: {
+        title: 'Pelletizer Maintenance Manual (TechnicalManualMaintenanceUWP.pdf)',
+        previewUrl: 'https://drive.google.com/file/d/12vwy2juCHOh8CNaUz0aThad2mS2G-oY1/preview'
+    },
+    water: {
+        title: 'Water System Maintenance Manual (TechnicalManualWaterSystem.pdf)',
+        previewUrl: 'https://drive.google.com/file/d/1R-7hhgosAYxebkBTZfEQo20TeCGETmCJ/preview'
+    }
+};
+
+const MNT_CHECKLISTS = [
+    {
+        scope: 'UWP',
+        group: 'Pelletizer — Hydraulic Power Unit & Die Plate',
+        items: [
+            { id: 'uwp-1', task: '8.3.2 Check oil level of the hydraulic power unit', interval: 'Weekly' },
+            { id: 'uwp-2', task: '8.3.3 Hydraulic oil change (depending on operating conditions)', interval: '2000–4000 hrs' },
+            { id: 'uwp-3', task: 'Check hydraulic hoses/fittings; replace hoses after 3 years at latest', interval: 'Regular / 3 yrs' },
+            { id: 'uwp-4', task: '8.6.3 / 8.6.6–8.6.9 Inspect die plate & wear limits', interval: 'Weekly' }
+        ]
+    },
+    {
+        scope: 'UWP',
+        group: 'Pelletizer — Cutter Head, Sight Glass & Bearing Housing',
+        items: [
+            { id: 'uwp-5', task: 'Check condition of cutters & alignment (die plate, water box, pelletizer)', interval: 'Every stop' },
+            { id: 'uwp-6', task: '8.11 Upkeep - Tapped driving bush (cutter head shaft connection)', interval: 'Weekly' },
+            { id: 'uwp-7', task: 'Sight glass visual control for cracks, impacts, scratches, stars', interval: 'Weekly' },
+            { id: 'uwp-8', task: 'Check bearing of Pelletizer shaft; exchange if necessary', interval: 'Every 3 months' },
+            { id: 'uwp-9', task: 'Check water outlet boring in connecting flange', interval: 'Monthly' },
+            { id: 'uwp-10', task: '8.17 Pelletizer with wear protection (head & bearing housing)', interval: 'Weekly' }
+        ]
+    },
+    {
+        scope: 'UWP',
+        group: 'Pelletizer — Electrical & Explosion Protection',
+        items: [
+            { id: 'uwp-11', task: '8.10 Upkeep - Electrical heating cartridges & measuring/interlock systems', interval: 'Regularly' },
+            { id: 'uwp-12', task: 'Check safety switch and safety devices', interval: 'Monthly' },
+            { id: 'uwp-13', task: 'Remove dust sediments & check tightness of system', interval: 'Monthly / Regular' },
+            { id: 'uwp-14', task: 'Exchange bearings at Pelletizer shaft (explosion-proof)', interval: '~20000 hrs' },
+            { id: 'uwp-15', task: 'Replace explosion-proof heating cartridges', interval: '7000 hrs / 2 yrs' }
+        ]
+    },
+    {
+        scope: 'WATER',
+        group: 'Water System — Dryer, Sieve & Rotor',
+        items: [
+            { id: 'wat-1', task: 'Clean interior space of Dryer & check for wear and tear', interval: 'Regularly' },
+            { id: 'wat-2', task: '8.2.3.1 Lubrication of rotor bearing', interval: 'Weekly' },
+            { id: 'wat-3', task: '8.2.3.2 Visual inspection of lower shaft seal (slip sealing ring)', interval: 'Weekly' },
+            { id: 'wat-4', task: 'Clean air filter & check EU4(G4) filter cloths above drying space', interval: 'Regularly' },
+            { id: 'wat-5', task: 'Check & clean Dryer sieves; replace if damaged', interval: 'Regularly' },
+            { id: 'wat-6', task: 'Remove deposits from rotor blades; check balance & fasteners', interval: 'Regularly' }
+        ]
+    },
+    {
+        scope: 'WATER',
+        group: 'Water System — Drive, Fan, Filters & Explosion Protection',
+        items: [
+            { id: 'wat-7', task: 'Check rotor drive & serrated belt (exchange immediately if damaged)', interval: 'Monthly' },
+            { id: 'wat-8', task: 'Fan fasteners: check at 12 hrs from start-up, then every 6 months', interval: '12h / 6 months' },
+            { id: 'wat-9', task: 'Fan running wheel visual check & cleaning (monthly if dusty)', interval: '6 months' },
+            { id: 'wat-10', task: 'Polygon filter, filter band, safety switches & pneumatic air filters', interval: 'Regularly' },
+            { id: 'wat-11', task: 'Check heating system in water tank (optional) for mineral deposits', interval: 'Regularly' },
+            { id: 'wat-12', task: 'Exchange bearings at rotor shaft (explosion-proof)', interval: '~20000 hrs' }
+        ]
+    }
+];
+
+let currentTab = 'speed';
+let mntScope = 'ALL';
+let mntChecked = {};
+
+const TS_EMBEDDED_DATA = [
+  {
+    section: "9.1 Pellets",
+    items: [
+      { number: "1.", trouble: "1. Filaments at the pellets", cause: "a. Melt temperature too high.\nb. Die plate is too cold.\nc. Cutters are worn out.", remedy: "a. Lower the melt temperature.\nb. Increase the die plate temperature.\nc. Replace the cutters." },
+      { number: "2.", trouble: "2. Pellets are too large", cause: "a. Throughput too high.\nb. Speed of the cutter too low.", remedy: "a. Reduce the throughput.\nb. Increase the cutter speed." },
+      { number: "3.", trouble: "3. Humid pellets", cause: "a. Cooling water temperature too high.\nb. Inadequate drying air.\nc. Dryer screen blocked.", remedy: "a. Lower the cooling water temperature.\nb. Check blower/air supply and clean filters.\nc. Clean or replace the dryer screen." },
+      { number: "4.", trouble: "4. Irregular shape of the pellets", cause: "a. Uneven melt flow across die holes.\nb. Cutter blades worn or chipped.\nc. Die plate holes partially clogged.", remedy: "a. Check extruder/melt pump pressure and temperature profile.\nb. Replace or re-align cutter blades.\nc. Clean die plate holes during shutdown." },
+      { number: "5.", trouble: "5. Sticky pellets", cause: "a. Insufficient cooling time/water flow.\nb. Pelletizer water temperature too high.\nc. Residual heat in pellets entering dryer.", remedy: "a. Increase process water flow rate.\nb. Lower water cooler set point.\nc. Adjust cutter speed and verify residence time." }
+    ]
+  },
+  {
+    section: "9.2 Cutter",
+    items: [
+      { number: "1.", trouble: "1. Excessive wear of the cutters", cause: "a. Contact pressure against die plate too high.\nb. Abrasive fillers/additives in polymer.\nc. Die plate surface uneven.", remedy: "a. Reduce cutter-to-die contact force.\nb. Verify wear-resistant blade grade.\nc. Inspect and resurface/replace die plate if required." },
+      { number: "2.", trouble: "2. Cutters do not fit closely to the die plate", cause: "a. Debris or polymer buildup on cutter hub.\nb. Incorrect actuator/spring preload.\nc. Shaft misalignment.", remedy: "a. Clean cutter hub and mounting surfaces.\nb. Re-adjust clamping/preload mechanism.\nc. Perform shaft and hub alignment check." },
+      { number: "3.", trouble: "3. Cutters are damaged", cause: "a. Foreign metal objects in melt stream.\nb. Thermal shock during start-up.\nc. Hardened polymer chunks hitting blades.", remedy: "a. Inspect screen changer/filters and remove foreign bodies.\nb. Preheat die plate thoroughly before engaging cutter.\nc. Replace damaged blades immediately." },
+      { number: "4.", trouble: "4. Problems with the cutter alignment", cause: "a. Loose fastening bolts.\nb. Worn bearings in cutter drive.\nc. Improper assembly after maintenance.", remedy: "a. Torque all mounting bolts to specification.\nb. Inspect and replace worn drive bearings.\nc. Re-align cutter head per OEM procedure." }
+    ]
+  },
+  {
+    section: "9.3 Polymer in the Cutting Chamber",
+    items: [
+      { number: "1.", trouble: "1. Molten polymer in the cutting chamber", cause: "a. Insufficient water flow or pressure.\nb. Die plate freeze-off / uneven heating.\nc. Diverter valve leak during start-up.", remedy: "a. Verify cooling water pump operation and valves.\nb. Check die plate heating zones and soak time.\nc. Inspect diverter valve seals and purge chamber safely." }
+    ]
+  },
+  {
+    section: "9.4 Heating Cartridges",
+    items: [
+      { number: "1.", trouble: "1. Frequent failure of heating cartridges", cause: "a. Loose fit in bore causing overheating.\nb. Voltage mismatch or unstable supply.\nc. Moisture ingress or thermal cycling stress.", remedy: "a. Verify bore tolerance and apply high-temp anti-seize if allowed.\nb. Measure supply voltage; check resistance using R = U^2 / P.\nc. Important: Lock out/tag out before inspection; replace damaged leads and seals." }
+    ]
+  },
+  {
+    section: "9.5 Temperature Display",
+    items: [
+      { number: "1.", trouble: "1. Incorrect temperature display", cause: "a. Faulty thermocouple or RTD sensor.\nb. Loose terminal wiring or polarity reversal.\nc. Controller scaling/calibration drift.", remedy: "a. Test sensor continuity and replace if defective.\nb. Re-terminate wiring securely and verify polarity.\nc. Recalibrate temperature input channel." }
+    ]
+  },
+  {
+    section: "9.6 Die Plate",
+    items: [
+      { number: "1.", trouble: "1. Loss of heat at the die plate", cause: "a. Failed heating cartridge(s).\nb. Damaged thermal insulation.\nc. Excess heat transfer to cooling water.", remedy: "a. Check individual heater circuits (R = U^2 / P) and replace faults.\nb. Repair or replace insulation.\nc. Verify thermal barrier/standoff integrity." },
+      { number: "2.", trouble: "2. Insulation deforms", cause: "a. Operating temperature exceeds insulation rating.\nb. Oil/polymer contamination soaking insulation.\nc. Over-tightened clamping plates.", remedy: "a. Use higher-temperature rated insulation material.\nb. Eliminate leaks and replace contaminated panels.\nc. Follow specified torque limits." },
+      { number: "3.", trouble: "3. Heating capacity of the die plate is reduced after heating up.", cause: "a. Thermal expansion opening air gaps.\nb. Partial open circuit in heater bank.\nc. SSR/contactor dropping one phase.", remedy: "a. Inspect heater contact after heat-up.\nb. Measure current draw per phase.\nc. Replace faulty SSR/contactor or cartridge." },
+      { number: "4.", trouble: "4. High pressure of the die plate", cause: "a. Clogged die holes or frozen polymer.\nb. Melt temperature too low (high viscosity).\nc. Throughput above rated capacity.", remedy: "a. Clean die orifices and verify zone temperatures.\nb. Raise melt/die temperature within polymer limits.\nc. Reduce extruder output rate." }
+    ]
+  },
+  {
+    section: "9.7 Loss of Water",
+    items: [
+      { number: "1.", trouble: "1. Loss of water", cause: "a. Worn chamber seal or gasket.\nb. Closed/partially closed supply valve.\nc. Pipework or flange leak.", remedy: "a. Replace worn seals/gaskets.\nb. Fully open supply valves and check interlocks.\nc. Tighten flanges or repair leaking piping." }
+    ]
+  },
+  {
+    section: "9.8 Start-up",
+    items: [
+      { number: "1.", trouble: "1. Problems during (Material accumulating at the cutter head)", cause: "a. Die plate insufficiently preheated.\nb. Cutter started too late or too slowly.\nc. Water flow started prematurely/too cold.", remedy: "a. Extend soak/preheat time before diverting.\nb. Confirm cutter RPM before polymer enters die.\nc. Follow start-up sequence for water flow and temperature." }
+    ]
+  },
+  {
+    section: "9.9 Polymer",
+    items: [
+      { number: "1.", trouble: "1. Degradation of the polymer.", cause: "a. Excessive residence time or stagnation.\nb. Melt/barrel temperatures too high.\nc. Moisture or contamination in feed.", remedy: "a. Purge dead zones and optimize throughput.\nb. Lower barrel/die temperatures to spec.\nc. Dry polymer properly and check feed cleanliness." }
+    ]
+  }
+];
+
+let tsData = JSON.parse(JSON.stringify(TS_EMBEDDED_DATA));
+let tsSecIdx = 0;
+let tsProbIdx = 0;
+let tsHighlightLetter = null;
+let pqData = [];
+
+const bsgState = {
+  all: [],
+  filtered: [],
+  subsystem: 'ALL',
+  severity: 'ALL',
+  selectedCode: '',
+  recent: [],
+  checked: {}
+};
+
+function normalizePhotoUrl(url) {
+    const raw = String(url || '').trim();
+    const m = raw.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?.*id=)([-\w]{25,})/i);
+    return m ? ('https://lh3.googleusercontent.com/d/' + m[1]) : raw;
+}
+
+function handlePqImgError(img) {
+    img.parentElement.innerHTML = '<div class="pq-no-photo">Photo unavailable</div>';
+}
+
+function handleLogin(event) {
+    event.preventDefault();
+    const user = document.getElementById('login-user').value.trim();
+    const pass = document.getElementById('login-pass').value.trim();
+    const btn = document.getElementById('login-btn');
+    const errDiv = document.getElementById('login-error');
+
+    errDiv.classList.add('hidden');
+    btn.disabled = true;
+    btn.innerText = 'Verifying...';
+
+    google.script.run
+        .withSuccessHandler(function(res) {
+            btn.disabled = false;
+            btn.innerText = 'Sign In';
+
+            if (res && res.success) {
+                document.getElementById('display-user').innerText = res.username;
+                document.getElementById('login-card').classList.add('hidden');
+                document.getElementById('app-card').classList.remove('hidden');
+                loadLiveTroubleshootData();
+                loadLivePelletsQualityData();
+                loadLiveBsgErrorCodeData();
+            } else {
+                errDiv.innerText = (res && res.message) ? res.message : 'Invalid login name or password.';
+                errDiv.classList.remove('hidden');
+            }
+        })
+        .withFailureHandler(function(err) {
+            btn.disabled = false;
+            btn.innerText = 'Sign In';
+            errDiv.innerText = 'Connection error: ' + err.message;
+            errDiv.classList.remove('hidden');
+        })
+        .verifyLogin(user, pass);
+}
+
+function handleLogout() {
+    document.getElementById('login-form').reset();
+    document.getElementById('login-error').classList.add('hidden');
+    document.getElementById('app-card').classList.add('hidden');
+    document.getElementById('app-card').classList.remove('wide');
+    document.getElementById('login-card').classList.remove('hidden');
+}
+
+function switchTab(tab) {
+    currentTab = tab;
+    document.getElementById('speed-calc').classList.toggle('hidden', tab !== 'speed');
+    document.getElementById('hole-calc').classList.toggle('hidden', tab !== 'hole');
+    document.getElementById('water-calc').classList.toggle('hidden', tab !== 'water');
+    document.getElementById('troubleshooting-calc').classList.toggle('hidden', tab !== 'troubleshooting');
+    document.getElementById('quality-calc').classList.toggle('hidden', tab !== 'quality');
+    document.getElementById('bsg-calc').classList.toggle('hidden', tab !== 'bsg');
+    document.getElementById('maint-calc').classList.toggle('hidden', tab !== 'maint');
+    document.getElementById('app-card').classList.toggle('wide', tab === 'troubleshooting' || tab === 'quality' || tab === 'bsg' || tab === 'maint');
+    
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.getElementById('btn-' + tab).classList.add('active');
+}
+
+function calcSpeed() {
+    const b=parseFloat(document.getElementById('s_v1').value)||0, h=parseFloat(document.getElementById('s_v2').value)||0, w=parseFloat(document.getElementById('s_v3').value)||0, t=parseFloat(document.getElementById('s_v4').value)||0;
+    document.getElementById('s_r1').innerText = (h>0?t/h:0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+    const rpm = (w/100*h*b)>0?(t*16.66666667)/(w/100*h*b):0;
+    document.getElementById('s_r2').innerText = Math.round(rpm).toLocaleString();
+}
+
+function calcHole() {
+    const b=parseFloat(document.getElementById('h_v1').value)||0, total=parseFloat(document.getElementById('h_v_total').value)||0, w=parseFloat(document.getElementById('h_v2').value)||0, rpm=parseFloat(document.getElementById('h_v3').value)||0, t=parseFloat(document.getElementById('h_v4').value)||0;
+    const open = (w/100*b*rpm)>0?(t*16.66666667)/(w/100*b*rpm):0;
+    const rOpen = Math.round(open);
+    const freeze = total>0?Math.max(0,total-rOpen):0;
+    document.getElementById('h_r1').innerText = rOpen.toLocaleString();
+    document.getElementById('h_r_freeze').innerText = freeze.toLocaleString();
+    document.getElementById('h_r_pct').innerText = (total>0?(freeze/total)*100:0).toFixed(1);
+    document.getElementById('h_r2').innerText = (rOpen>0?t/rOpen:0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+
+function calcWater() {
+    const diaInch = parseFloat(document.getElementById('w_v1').value)||0;
+    const length = parseFloat(document.getElementById('w_v2').value)||0;
+    const flowHr = parseFloat(document.getElementById('w_v3').value)||0;
+    if(diaInch > 0 && length > 0 && flowHr > 0) {
+        const diaMeters = diaInch * 0.0254;
+        const area = Math.PI * Math.pow((diaMeters / 2), 2);
+        const flowSec = flowHr / 3600;
+        const time = (area * length) / flowSec;
+        document.getElementById('w_r1').innerText = time.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+    } else {
+        document.getElementById('w_r1').innerText = "0.00";
+    }
+}
+
+/* TROUBLESHOOTING LOGIC */
+function loadLiveTroubleshootData() {
+    if (window.google && google.script && google.script.run) {
+        google.script.run
+            .withSuccessHandler(function(liveData) {
+                if (Array.isArray(liveData) && liveData.length) {
+                    tsData = liveData;
+                    tsSecIdx = 0;
+                    tsProbIdx = 0;
+                    tsHighlightLetter = null;
+                    const total = liveData.reduce((sum, s) => sum + s.items.length, 0);
+                    document.getElementById('ts-source-label').innerText = `Live from Table 1 · ${liveData.length} Sections · ${total} Entries`;
+                    renderTsAll();
+                }
+            })
+            .getTroubleShootDataForWebApp();
+    }
+}
+
+function tsEscape(str) {
+    return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function tsParseLines(text) {
+    return String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(line => {
+        const m = line.match(/^([a-z])(\d*)\.\s*(.*)$/i);
+        return {
+            letter: m ? m[1].toLowerCase() : null,
+            prefix: m ? `${m[1]}${m[2]}.` : null,
+            text: m ? m[3] : line
+        };
+    });
+}
+
+function renderTsAll() {
+    const mainSel = document.getElementById('ts-main-select');
+    const probSel = document.getElementById('ts-problem-select');
+    mainSel.innerHTML = tsData.map((s, i) => `<option value="${i}">${tsEscape(s.section)} (${s.items.length})</option>`).join('');
+    mainSel.value = String(tsSecIdx);
+
+    const sec = tsData[tsSecIdx];
+    if (!sec) return;
+    probSel.innerHTML = sec.items.map((it, i) => `<option value="${i}">${tsEscape(it.trouble)}</option>`).join('');
+    probSel.value = String(tsProbIdx);
+
+    const item = sec.items[tsProbIdx];
+    if (!item) return;
+    document.getElementById('ts-active-section').innerText = sec.section;
+    document.getElementById('ts-active-title').innerText = item.trouble;
+    document.getElementById('ts-clear-highlight').classList.toggle('hidden', !tsHighlightLetter);
+
+    document.getElementById('ts-causes').innerHTML = tsParseLines(item.cause).map(c => {
+        const sel = tsHighlightLetter && c.letter === tsHighlightLetter;
+        return `<button type="button" class="ts-item ts-cause-btn ${sel?'selected':''}" onclick="toggleTsHighlight('${c.letter || ''}')">
+            ${c.prefix ? `<span class="ts-key ts-key-cause">${tsEscape(c.prefix)}</span>` : ''}
+            <span>${tsEscape(c.text)}</span>
+        </button>`;
+    }).join('');
+
+    document.getElementById('ts-remedies').innerHTML = tsParseLines(item.remedy).map(r => {
+        const matched = tsHighlightLetter && r.letter === tsHighlightLetter;
+        return `<div class="ts-item ts-remedy-item ${matched?'matched':''}">
+            ${r.prefix ? `<span class="ts-key ts-key-remedy">${tsEscape(r.prefix)}</span>` : ''}
+            <span>${tsEscape(r.text)}</span>
+        </div>`;
+    }).join('');
+}
+
+function selectTsSection(idx) {
+    tsSecIdx = idx;
+    tsProbIdx = 0;
+    tsHighlightLetter = null;
+    renderTsAll();
+}
+
+function onTsMainChange() {
+    selectTsSection(Number(document.getElementById('ts-main-select').value) || 0);
+}
+
+function onTsProblemChange() {
+    tsProbIdx = Number(document.getElementById('ts-problem-select').value) || 0;
+    tsHighlightLetter = null;
+    renderTsAll();
+}
+
+function toggleTsHighlight(letter) {
+    if (!letter) return;
+    tsHighlightLetter = (tsHighlightLetter === letter) ? null : letter;
+    renderTsAll();
+}
+
+function clearTsHighlight() {
+    tsHighlightLetter = null;
+    renderTsAll();
+}
+
+function tsStep(dir) {
+    const sec = tsData[tsSecIdx];
+    if (!sec) return;
+    if (dir < 0) {
+        if (tsProbIdx > 0) tsProbIdx--;
+        else if (tsSecIdx > 0) { tsSecIdx--; tsProbIdx = tsData[tsSecIdx].items.length - 1; }
+    } else {
+        if (tsProbIdx < sec.items.length - 1) tsProbIdx++;
+        else if (tsSecIdx < tsData.length - 1) { tsSecIdx++; tsProbIdx = 0; }
+    }
+    tsHighlightLetter = null;
+    renderTsAll();
+}
+
+function onTsSearch() {
+    const q = document.getElementById('ts-search').value.trim().toLowerCase();
+    const box = document.getElementById('ts-search-results');
+    if (!q) { box.classList.add('hidden'); return; }
+
+    const matches = [];
+    tsData.forEach((sec, si) => {
+        sec.items.forEach((it, pi) => {
+            const hay = `${sec.section} ${it.trouble} ${it.cause} ${it.remedy}`.toLowerCase();
+            if (hay.includes(q)) matches.push({ si, pi, sec: sec.section, title: it.trouble });
+        });
+    });
+
+    box.classList.remove('hidden');
+    if (!matches.length) {
+        box.innerHTML = `<div style="font-size:12px;color:#64748b;">No matching entries found.</div>`;
+        return;
+    }
+    box.innerHTML = `<div style="font-size:10px;font-weight:800;color:var(--primary-dark);text-transform:uppercase;">Matches (${matches.length})</div>` +
+        matches.map(m => `<button type="button" class="ts-search-item" onclick="jumpTs(${m.si},${m.pi})"><div class="ts-search-sec">${tsEscape(m.sec)}</div><div class="ts-search-title">${tsEscape(m.title)}</div></button>`).join('');
+}
+
+function jumpTs(si, pi) {
+    tsSecIdx = si;
+    tsProbIdx = pi;
+    tsHighlightLetter = null;
+    renderTsAll();
+}
+
+/* PELLETS QUALITY LOGIC */
+function loadLivePelletsQualityData() {
+    if (window.google && google.script && google.script.run) {
+        google.script.run
+            .withSuccessHandler(function(liveData) {
+                pqData = (Array.isArray(liveData) ? liveData : []).map(it => ({
+                    ...it,
+                    photoUrl: normalizePhotoUrl(it.photoUrl)
+                }));
+                document.getElementById('pq-source-label').innerText =
+                    `Live from "pellets quality" · ${pqData.length} Items`;
+                renderPelletsQuality();
+            })
+            .withFailureHandler(function(err) {
+                document.getElementById('pq-source-label').innerText =
+                    'Error loading "pellets quality": ' + err.message;
+            })
+            .getPelletsQualityDataForWebApp();
+    }
+}
+
+function showAllPelletsQuality() {
+    document.getElementById('pq-search').value = '';
+    renderPelletsQuality();
+}
+
+function renderPelletsQuality() {
+    const q = (document.getElementById('pq-search').value || '').trim().toLowerCase();
+    const filtered = !q ? pqData : pqData.filter(item =>
+        `${item.issue} ${item.cause} ${item.countermeasure}`.toLowerCase().includes(q)
+    );
+
+    document.getElementById('pq-count').innerText =
+        q ? `Showing ${filtered.length} of ${pqData.length} items for "${q}"` : `Showing all ${filtered.length} items`;
+
+    const listEl = document.getElementById('pq-list');
+    if (!filtered.length) {
+        listEl.innerHTML = `<div style="text-align:center;color:#64748b;font-size:13px;padding:20px;">No matching pellets quality issues found.</div>`;
+        return;
+    }
+
+    listEl.innerHTML = filtered.map(item => {
+        const isGood = item.issue.toLowerCase().includes('good');
+        const photoHtml = item.photoUrl
+            ? `<img src="${tsEscape(item.photoUrl)}" alt="${tsEscape(item.issue)}" loading="eager" referrerpolicy="no-referrer" onerror="handlePqImgError(this)">`
+            : `<div class="pq-no-photo">No photo URL in Column E</div>`;
+
+        return `
+        <div class="pq-card">
+            <div class="pq-card-head ${isGood ? 'good' : ''}">${tsEscape(item.issue)}</div>
+            <div class="pq-card-body">
+                <div class="pq-photo-box">${photoHtml}</div>
+                <div>
+                    <div class="pq-col-title">Possible Cause</div>
+                    <div class="pq-col-text">${tsEscape(item.cause || '-')}</div>
+                </div>
+                <div>
+                    <div class="pq-col-title">Possible Countermeasure</div>
+                    <div class="pq-col-text">${tsEscape(item.countermeasure || '-')}</div>
+                </div>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+/* BSG ERROR CODE LOGIC (Active Sheet "BSG Error Code" only) */
+function bsgNorm(v) {
+    return String(v || '').toLowerCase().replace(/[_\s-]+/g, '');
+}
+
+function bsgHighlight(text, q) {
+    const raw = String(text || '-');
+    const clean = (q || '').trim();
+    if (!clean) return tsEscape(raw);
+    const re = new RegExp('(' + tsEscape(clean).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+    return tsEscape(raw).replace(re, '<mark class="bsg-hit">$1</mark>');
+}
+
+function setBsgStatus(msg) {
+    const el = document.getElementById('bsgStatusMsg');
+    if (el) el.textContent = msg || '';
+}
+
+function setBsgDataset(rows, saveCache) {
+    bsgState.all = Array.isArray(rows) ? rows : [];
+    if (saveCache) {
+        try { localStorage.setItem(BSG_STORAGE_ROWS, JSON.stringify(bsgState.all)); } catch (_) {}
+    }
+    renderBsgChips();
+    applyBsgFilters(bsgState.selectedCode);
+}
+
+function renderBsgChips() {
+    const subs = Array.from(new Set(bsgState.all.map(r => r.subsystem))).sort();
+    const subEl = document.getElementById('bsgSubsystemChips');
+    subEl.innerHTML = ['ALL', ...subs].map(s => {
+        const cnt = s === 'ALL' ? bsgState.all.length : bsgState.all.filter(r => r.subsystem === s).length;
+        return `<button type="button" class="bsg-chip ${bsgState.subsystem === s ? 'active' : ''}" data-sub="${tsEscape(s)}">${tsEscape(s)} (${cnt})</button>`;
+    }).join('');
+
+    const alarms = bsgState.all.filter(r => r.type === 'A').length;
+    const warns = bsgState.all.filter(r => r.type === 'W').length;
+    const sevEl = document.getElementById('bsgSeverityChips');
+    sevEl.innerHTML = `
+        <button type="button" class="bsg-chip ${bsgState.severity === 'ALL' ? 'active' : ''}" data-sev="ALL">All (${bsgState.all.length})</button>
+        <button type="button" class="bsg-chip sev-alarm ${bsgState.severity === 'A' ? 'active' : ''}" data-sev="A">Alarm A (${alarms})</button>
+        <button type="button" class="bsg-chip sev-warn ${bsgState.severity === 'W' ? 'active' : ''}" data-sev="W">Warning W (${warns})</button>
+    `;
+}
+
+function applyBsgFilters(keepCode) {
+    const q = bsgNorm(document.getElementById('bsgSearchInput').value);
+    bsgState.filtered = bsgState.all.filter(r => {
+        if (bsgState.subsystem !== 'ALL' && r.subsystem !== bsgState.subsystem) return false;
+        if (bsgState.severity !== 'ALL' && r.type !== bsgState.severity) return false;
+        if (!q) return true;
+        return bsgNorm(r.code).includes(q) || bsgNorm(r.detail).includes(q) || bsgNorm(r.cause).includes(q) || bsgNorm(r.rectification).includes(q);
+    });
+
+    const label = `${bsgState.filtered.length} / ${bsgState.all.length} codes`;
+    const hintEl = document.getElementById('bsgSelectHint');
+    if (hintEl) hintEl.textContent = label;
+
+    const sel = document.getElementById('bsgCodeSelect');
+    if (!bsgState.all.length) {
+        sel.innerHTML = '<option value="">-- No rows found in "BSG Error Code" --</option>';
+        bsgState.selectedCode = '';
+        document.getElementById('bsgDetailContainer').innerHTML = '';
+        return;
+    }
+
+    sel.innerHTML = '<option value="">-- Choose an error code --</option>' +
+        bsgState.filtered.map(r => `<option value="${tsEscape(r.code)}">${tsEscape(r.code)} — ${tsEscape(r.detail).slice(0, 90)}</option>`).join('');
+
+    if (keepCode && bsgState.filtered.some(r => r.code === keepCode)) {
+        sel.value = keepCode;
+        selectBsgCode(keepCode, false);
+    } else if (bsgState.filtered.length === 1 && q) {
+        selectBsgCode(bsgState.filtered[0].code, false);
+    } else if (!bsgState.filtered.some(r => r.code === bsgState.selectedCode)) {
+        bsgState.selectedCode = '';
+        document.getElementById('bsgDetailContainer').innerHTML = '';
+    }
+}
+
+function renderBsgChecklist(code, rectText) {
+    const steps = String(rectText || '').split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
+    if (!steps.length) return '<div class="bsg-sec-body">-</div>';
+    const doneMap = bsgState.checked[code] || {};
+    const q = document.getElementById('bsgSearchInput').value;
+    return '<ul class="bsg-checklist">' + steps.map((step, idx) => {
+        const checked = !!doneMap[idx];
+        return `<li class="bsg-check-item ${checked ? 'checked' : ''}" data-idx="${idx}">
+            <input type="checkbox" ${checked ? 'checked' : ''} style="pointer-events:none;width:auto;">
+            <span>${bsgHighlight(step, q)}</span>
+        </li>`;
+    }).join('') + '</ul>';
+}
+
+function selectBsgCode(code, addRecent = true) {
+    const row = bsgState.all.find(r => r.code === code);
+    if (!row) return;
+    bsgState.selectedCode = row.code;
+    document.getElementById('bsgCodeSelect').value = row.code;
+
+    const idx = bsgState.filtered.findIndex(r => r.code === row.code);
+    const sevClass = row.type === 'A' ? 'is-alarm' : row.type === 'W' ? 'is-warn' : 'is-unknown';
+    const badgeClass = row.type === 'A' ? 'bsg-badge-a' : row.type === 'W' ? 'bsg-badge-w' : 'bsg-badge-u';
+    const msgClass = row.type === 'A' ? 'is-message-alarm' : row.type === 'W' ? 'is-message-warn' : '';
+    const q = document.getElementById('bsgSearchInput').value;
+
+    const container = document.getElementById('bsgDetailContainer');
+    container.innerHTML = `
+        <article class="bsg-detail-card ${sevClass}">
+            <div class="bsg-detail-head">
+                <div>
+                    <div class="bsg-detail-code">${tsEscape(row.code)}</div>
+                    <div>
+                        <span class="bsg-badge ${badgeClass}">Type ${tsEscape(row.type || '-')}</span>
+                        <span class="bsg-badge bsg-badge-sub">${tsEscape(row.subsystem)}</span>
+                    </div>
+                </div>
+                <button type="button" class="ts-nav-btn" id="bsgCopyCardBtn">Copy</button>
+            </div>
+            <div class="bsg-sec ${msgClass}">
+                <div class="bsg-sec-title">Error message</div>
+                <div class="bsg-sec-body">${bsgHighlight(row.detail || '-', q)}</div>
+            </div>
+            <div class="bsg-sec">
+                <div class="bsg-sec-title">Possible cause / explanation</div>
+                <div class="bsg-sec-body">${bsgHighlight(row.cause || '-', q)}</div>
+            </div>
+            <div class="bsg-sec">
+                <div class="bsg-sec-title">Possible rectification</div>
+                ${renderBsgChecklist(row.code, row.rectification)}
+            </div>
+            <div class="bsg-nav">
+                <button type="button" class="ts-nav-btn" id="bsgPrevBtn" ${idx <= 0 ? 'disabled' : ''}>Prev</button>
+                <div style="display:grid;place-items:center;font-size:12px;font-family:monospace;color:#475569;">${idx >= 0 ? (idx + 1) + ' / ' + bsgState.filtered.length : '-'}</div>
+                <button type="button" class="ts-nav-btn" id="bsgNextBtn" ${idx < 0 || idx >= bsgState.filtered.length - 1 ? 'disabled' : ''}>Next</button>
+            </div>
+        </article>
+    `;
+
+    container.querySelectorAll('.bsg-check-item').forEach(item => {
+        item.addEventListener('click', () => {
+            const i = Number(item.dataset.idx);
+            bsgState.checked[row.code] = bsgState.checked[row.code] || {};
+            bsgState.checked[row.code][i] = !bsgState.checked[row.code][i];
+            selectBsgCode(row.code, false);
+        });
+    });
+
+    document.getElementById('bsgCopyCardBtn')?.addEventListener('click', () => {
+        const text = `${row.code} (Type ${row.type || '-'})\nMessage: ${row.detail}\nCause: ${row.cause}\nRectification: ${row.rectification}`;
+        navigator.clipboard?.writeText(text);
+    });
+
+    document.getElementById('bsgPrevBtn')?.addEventListener('click', () => {
+        if (idx > 0) selectBsgCode(bsgState.filtered[idx - 1].code);
+    });
+    document.getElementById('bsgNextBtn')?.addEventListener('click', () => {
+        if (idx < bsgState.filtered.length - 1) selectBsgCode(bsgState.filtered[idx + 1].code);
+    });
+
+    if (addRecent) {
+        bsgState.recent = [row.code, ...bsgState.recent.filter(c => c !== row.code)].slice(0, 8);
+        try { localStorage.setItem(BSG_STORAGE_REC, JSON.stringify(bsgState.recent)); } catch (_) {}
+        renderBsgRecent();
+    }
+}
+
+function renderBsgRecent() {
+    const card = document.getElementById('bsgRecentCard');
+    const pills = document.getElementById('bsgRecentPills');
+    if (!bsgState.recent.length) { card.classList.add('hidden'); return; }
+    card.classList.remove('hidden');
+    pills.innerHTML = bsgState.recent.map(c => `<button type="button" class="bsg-pill" data-code="${tsEscape(c)}">${tsEscape(c)}</button>`).join('');
+    pills.querySelectorAll('button').forEach(b => b.addEventListener('click', () => selectBsgCode(b.dataset.code)));
+}
+
+function loadLiveBsgErrorCodeData() {
+    try { bsgState.recent = JSON.parse(localStorage.getItem(BSG_STORAGE_REC) || '[]'); } catch (_) {}
+    renderBsgRecent();
+
+    try {
+        const cached = JSON.parse(localStorage.getItem(BSG_STORAGE_ROWS) || 'null');
+        if (Array.isArray(cached) && cached.length) {
+            setBsgDataset(cached, false);
+            document.getElementById('bsg-source-label').textContent =
+                `Cached "BSG Error Code" · ${cached.length} Items`;
+        }
+    } catch (_) {}
+
+    if (window.google && google.script && google.script.run) {
+        google.script.run
+            .withSuccessHandler(function(liveRows) {
+                const rows = Array.isArray(liveRows) ? liveRows : [];
+                setBsgDataset(rows, true);
+                document.getElementById('bsg-source-label').textContent =
+                    `Live from "BSG Error Code" · ${rows.length} Items`;
+                setBsgStatus(rows.length ? '' : 'No rows found in "BSG Error Code".');
+            })
+            .withFailureHandler(function(err) {
+                document.getElementById('bsgCodeSelect').innerHTML =
+                    '<option value="">-- Failed to load "BSG Error Code" --</option>';
+                setBsgStatus('Error loading "BSG Error Code": ' + (err && err.message ? err.message : err));
+            })
+            .getBsgErrorCodeDataForWebApp();
+    }
+}
+
+function initBsgEvents() {
+    const search = document.getElementById('bsgSearchInput');
+    const clearBtn = document.getElementById('bsgClearSearchBtn');
+    const ac = document.getElementById('bsgAutocompleteList');
+
+    search.addEventListener('input', () => {
+        clearBtn.classList.toggle('visible', !!search.value);
+        const q = bsgNorm(search.value);
+        applyBsgFilters(bsgState.selectedCode);
+        if (!q) { ac.classList.remove('open'); return; }
+        const matches = bsgState.filtered.slice(0, 12);
+        ac.innerHTML = matches.length
+            ? matches.map(r => `<button type="button" class="bsg-ac-item" data-code="${tsEscape(r.code)}"><div style="min-width:0;"><div class="bsg-ac-code">${tsEscape(r.code)}</div><div class="bsg-ac-detail">${tsEscape(r.detail)}</div></div><span class="bsg-badge ${r.type === 'A' ? 'bsg-badge-a' : 'bsg-badge-w'}">${tsEscape(r.type || '-')}</span></button>`).join('')
+            : '<div style="padding:12px;font-size:12px;color:#64748b;text-align:center;">No matching codes</div>';
+        ac.classList.add('open');
+        ac.querySelectorAll('.bsg-ac-item').forEach(b => b.addEventListener('click', () => {
+            ac.classList.remove('open');
+            selectBsgCode(b.dataset.code);
+        }));
+    });
+
+    clearBtn.addEventListener('click', () => {
+        search.value = '';
+        clearBtn.classList.remove('visible');
+        ac.classList.remove('open');
+        applyBsgFilters(bsgState.selectedCode);
+    });
+
+    document.addEventListener('click', e => {
+        if (!e.target.closest('.bsg-search-wrap')) ac.classList.remove('open');
+    });
+
+    document.getElementById('bsgCodeSelect').addEventListener('change', e => {
+        if (e.target.value) selectBsgCode(e.target.value);
+    });
+
+    document.getElementById('bsgSubsystemChips').addEventListener('click', e => {
+        const b = e.target.closest('button[data-sub]');
+        if (!b) return;
+        bsgState.subsystem = b.dataset.sub;
+        renderBsgChips();
+        applyBsgFilters(bsgState.selectedCode);
+    });
+
+    document.getElementById('bsgSeverityChips').addEventListener('click', e => {
+        const b = e.target.closest('button[data-sev]');
+        if (!b) return;
+        bsgState.severity = b.dataset.sev;
+        renderBsgChips();
+        applyBsgFilters(bsgState.selectedCode);
+    });
+
+    document.getElementById('bsgClearRecentBtn').addEventListener('click', () => {
+        bsgState.recent = [];
+        try { localStorage.removeItem(BSG_STORAGE_REC); } catch (_) {}
+        renderBsgRecent();
+    });
+}
+
+/* MAINTENANCE LOGIC */
+function loadMaintChecks() {
+    try { mntChecked = JSON.parse(localStorage.getItem(MNT_STORAGE_CHK) || '{}') || {}; } catch (_) { mntChecked = {}; }
+}
+
+function saveMaintChecks() {
+    try { localStorage.setItem(MNT_STORAGE_CHK, JSON.stringify(mntChecked)); } catch (_) {}
+}
+
+function setMaintScope(scope) {
+    mntScope = scope;
+    document.querySelectorAll('#mntScopeChips .bsg-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.scope === scope);
+    });
+    renderMaintenance();
+}
+
+function toggleMaintItem(id) {
+    mntChecked[id] = !mntChecked[id];
+    saveMaintChecks();
+    renderMaintenance();
+}
+
+function clearMaintChecks() {
+    mntChecked = {};
+    saveMaintChecks();
+    renderMaintenance();
+}
+
+function openMaintPreview(kind) {
+    const cfg = MNT_PDF_LINKS[kind];
+    if (!cfg) return;
+    document.getElementById('mntPreviewTitle').textContent = cfg.title;
+    document.getElementById('mntPreviewFrame').src = cfg.previewUrl;
+    document.getElementById('mntPreviewBox').classList.remove('hidden');
+}
+
+function closeMaintPreview() {
+    document.getElementById('mntPreviewFrame').src = '';
+    document.getElementById('mntPreviewBox').classList.add('hidden');
+}
+
+function getFilteredMaintenanceGroups() {
+    const q = (document.getElementById('mntSearch').value || '').trim().toLowerCase();
+    return MNT_CHECKLISTS
+        .filter(g => mntScope === 'ALL' || g.scope === mntScope)
+        .map(g => ({
+            ...g,
+            items: g.items.filter(it => !q || `${g.group} ${it.task} ${it.interval}`.toLowerCase().includes(q))
+        }))
+        .filter(g => g.items.length > 0);
+}
+
+function renderMaintenance() {
+    const groups = getFilteredMaintenanceGroups();
+    const totalItems = groups.reduce((sum, g) => sum + g.items.length, 0);
+    const doneItems = groups.reduce((sum, g) => sum + g.items.filter(it => !!mntChecked[it.id]).length, 0);
+
+    document.getElementById('mntCount').textContent = `Completed ${doneItems} / ${totalItems} tasks`;
+    const listEl = document.getElementById('mntList');
+
+    if (!groups.length) {
+        listEl.innerHTML = `<div style="text-align:center;color:#64748b;font-size:13px;padding:20px;">No matching maintenance tasks found.</div>`;
+        return;
+    }
+
+    listEl.innerHTML = groups.map(g => `
+        <div class="mnt-group">
+            <div class="mnt-group-head">
+                <span>${tsEscape(g.group)}</span>
+                <span>${g.items.filter(it => !!mntChecked[it.id]).length}/${g.items.length}</span>
+            </div>
+            <div class="mnt-group-body">
+                ${g.items.map(it => {
+                    const checked = !!mntChecked[it.id];
+                    return `
+                        <div class="mnt-row ${checked ? 'checked' : ''}" onclick="toggleMaintItem('${it.id}')">
+                            <div style="display:flex;align-items:flex-start;gap:9px;">
+                                <input type="checkbox" ${checked ? 'checked' : ''} style="pointer-events:none;width:auto;margin-top:2px;">
+                                <span>${tsEscape(it.task)}</span>
+                            </div>
+                            <span class="mnt-interval">${tsEscape(it.interval)}</span>
+                        </div>
+                    `;
+                }).join('')}
+            </div>
+        </div>
+    `).join('');
+}
+
+function clearForm() {
+    if (currentTab === 'troubleshooting') {
+        document.getElementById('ts-search').value = '';
+        document.getElementById('ts-search-results').classList.add('hidden');
+        tsSecIdx = 0;
+        tsProbIdx = 0;
+        tsHighlightLetter = null;
+        renderTsAll();
+        return;
+    }
+    if (currentTab === 'quality') {
+        showAllPelletsQuality();
+        return;
+    }
+    if (currentTab === 'bsg') {
+        document.getElementById('bsgSearchInput').value = '';
+        document.getElementById('bsgClearSearchBtn').classList.remove('visible');
+        bsgState.subsystem = 'ALL';
+        bsgState.severity = 'ALL';
+        bsgState.selectedCode = '';
+        renderBsgChips();
+        applyBsgFilters('');
+        return;
+    }
+    if (currentTab === 'maint') {
+        document.getElementById('mntSearch').value = '';
+        setMaintScope('ALL');
+        closeMaintPreview();
+        return;
+    }
+    const ids = currentTab==='speed'?['s_v1','s_v2','s_v3','s_v4']:(currentTab==='hole'?['h_v1','h_v_total','h_v2','h_v3','h_v4']:['w_v1','w_v2','w_v3']);
+    ids.forEach(id=>document.getElementById(id).value="");
+    if(currentTab==='speed') calcSpeed(); else if(currentTab==='hole') calcHole(); else calcWater();
+}
+
+function buildReportText() {
+    if (currentTab === 'speed') {
+        return `⚡ SPEED REPORT\nInputs: Blades=${document.getElementById('s_v1').value}, Holes=${document.getElementById('s_v2').value}, Wt=${document.getElementById('s_v3').value}g, TP=${document.getElementById('s_v4').value}kg/hr\nResults: TP/Hole=${document.getElementById('s_r1').innerText}, Speed=${document.getElementById('s_r2').innerText} RPM`;
+    }
+    if (currentTab === 'hole') {
+        return `● DIE ANALYSIS\nInputs: Blades=${document.getElementById('h_v1').value}, Total=${document.getElementById('h_v_total').value}, Wt=${document.getElementById('h_v2').value}g, RPM=${document.getElementById('h_v3').value}, TP=${document.getElementById('h_v4').value}kg/hr\nResults: Open=${document.getElementById('h_r1').innerText}, Frozen=${document.getElementById('h_r_freeze').innerText} (${document.getElementById('h_r_pct').innerText}%), TP/Hole=${document.getElementById('h_r2').innerText}`;
+    }
+    if (currentTab === 'water') {
+        return `🕒 PELLETS TRAVEL TIME REPORT\nInputs: Diameter=${document.getElementById('w_v1').value} in, Length=${document.getElementById('w_v2').value} m, Flow=${document.getElementById('w_v3').value} m3/hr\nResults: Traveling Time=${document.getElementById('w_r1').innerText} Seconds`;
+    }
+    if (currentTab === 'quality') {
+        const q = (document.getElementById('pq-search').value || '').trim().toLowerCase();
+        const items = !q ? pqData : pqData.filter(item =>
+            `${item.issue} ${item.cause} ${item.countermeasure}`.toLowerCase().includes(q)
+        );
+        return `🔍 PELLETS QUALITY REPORT (${items.length} items)\n\n` + items.map(it =>
+            `${it.issue}\nCause:\n${it.cause || '-'}\nCountermeasure:\n${it.countermeasure || '-'}`
+        ).join('\n\n---\n\n');
+    }
+    if (currentTab === 'bsg') {
+        const row = bsgState.all.find(r => r.code === bsgState.selectedCode);
+        return row
+            ? `🚨 BSG ERROR CODE REPORT\nCode: ${row.code} (Type ${row.type || '-'})\nSubsystem: ${row.subsystem}\n\nError Message:\n${row.detail || '-'}\n\nPossible Cause:\n${row.cause || '-'}\n\nPossible Rectification:\n${row.rectification || '-'}`
+            : `🚨 BSG ERROR CODE REPORT\nNo error code selected.`;
+    }
+    if (currentTab === 'maint') {
+        const groups = getFilteredMaintenanceGroups();
+        const lines = [
+            `🧰 MAINTENANCE CHECKLIST REPORT (Scope: ${mntScope})`,
+            `Pelletizer Manual: https://drive.google.com/file/d/12vwy2juCHOh8CNaUz0aThad2mS2G-oY1/view?usp=drive_link`,
+            `Water System Manual: https://drive.google.com/file/d/1R-7hhgosAYxebkBTZfEQo20TeCGETmCJ/view?usp=drive_link`,
+            ''
+        ];
+        groups.forEach(g => {
+            lines.push(`[${g.group}]`);
+            g.items.forEach(it => {
+                lines.push(`${mntChecked[it.id] ? '[x]' : '[ ]'} ${it.task} (${it.interval})`);
+            });
+            lines.push('');
+        });
+        return lines.join('\n').trim();
+    }
+    const sec = tsData[tsSecIdx];
+    const item = sec && sec.items[tsProbIdx];
+    return item
+        ? `🛠 TROUBLESHOOTING REPORT\nMain Item: ${sec.section}\nProblem: ${item.trouble}\n\nPossible Cause:\n${item.cause}\n\nCorrective Action (Remedy):\n${item.remedy}`
+        : `🛠 TROUBLESHOOTING REPORT`;
+}
+
+function copyAll() {
+    const t = buildReportText();
+    navigator.clipboard.writeText(t + "\n\nDeveloped by Samanyar Tongnat\n(Nordson Polymer Processing Systems)").then(() => {
+        const b = document.querySelector('.btn-copy');
+        b.innerText = "COPIED!";
+        setTimeout(() => b.innerText = "Copy Report", 1500);
+    });
+}
+
+function fetchDriveImageDataUrl(url) {
+    return new Promise((resolve) => {
+        if (!(window.google && google.script && google.script.run)) {
+            resolve('');
+            return;
+        }
+        google.script.run
+            .withSuccessHandler(dataUrl => resolve(dataUrl || ''))
+            .withFailureHandler(() => resolve(''))
+            .getDriveImageDataUrl(url);
+    });
+}
+
+function waitForPdfImages(container, timeoutMs) {
+    const imgs = Array.from(container.querySelectorAll('img'));
+    if (!imgs.length) return Promise.resolve();
+
+    const loadOne = (img) => new Promise((resolve) => {
+        let done = false;
+        let triedFallback = false;
+        const originalUrl = img.getAttribute('data-orig-src') || img.src;
+
+        const finish = () => {
+            if (done) return;
+            done = true;
+            if (img.naturalWidth > 0 && typeof img.decode === 'function') {
+                img.decode().catch(() => {}).finally(resolve);
+            } else {
+                resolve();
+            }
+        };
+
+        const timer = setTimeout(finish, timeoutMs || 10000);
+        const onSettled = () => {
+            clearTimeout(timer);
+            finish();
+        };
+
+        const showUnavailable = () => {
+            img.style.display = 'none';
+            if (!img.classList.contains('pdf-logo') && img.parentElement && !img.parentElement.querySelector('.pdf-no-photo')) {
+                const note = document.createElement('div');
+                note.className = 'pdf-no-photo';
+                note.textContent = 'Photo unavailable';
+                img.parentElement.appendChild(note);
+            }
+            onSettled();
+        };
+
+        const tryFallback = () => {
+            if (done) return;
+            if (triedFallback) {
+                showUnavailable();
+                return;
+            }
+            triedFallback = true;
+            fetchDriveImageDataUrl(originalUrl).then((dataUrl) => {
+                if (done) return;
+                if (dataUrl) {
+                    img.src = dataUrl;
+                } else {
+                    showUnavailable();
+                }
+            });
+        };
+
+        img.addEventListener('load', onSettled, { once: true });
+        img.addEventListener('error', tryFallback);
+
+        if (img.complete) {
+            if (img.naturalWidth > 0) {
+                onSettled();
+            } else {
+                tryFallback();
+            }
+        }
+    });
+
+    return Promise.all(imgs.map(loadOne));
+}
+
+function exportPdfReport() {
+    const user = document.getElementById('display-user').innerText || 'Operator';
+    const now = new Date().toLocaleString();
+    const sheet = document.getElementById('pdf-print-sheet');
+    const btn = document.querySelector('.btn-pdf');
+
+    const tabLabels = {
+        speed: 'Pelletizer Speed Calculator',
+        hole: 'Die Open Holes Calculator',
+        water: 'Pellets Travel-Time Calculator',
+        troubleshooting: 'Troubleshooting Guide',
+        quality: 'Pellets Quality Issues',
+        bsg: 'BSG Error Code Lookup',
+        maint: 'Maintenance Instructions'
+    };
+
+    let bodyHtml = '';
+    if (currentTab === 'quality') {
+        const q = (document.getElementById('pq-search').value || '').trim().toLowerCase();
+        const items = !q ? pqData : pqData.filter(item =>
+            `${item.issue} ${item.cause} ${item.countermeasure}`.toLowerCase().includes(q)
+        );
+
+        if (!items.length) {
+            bodyHtml = `<div class="pdf-pre">No matching pellets quality issues found.</div>`;
+        } else {
+            bodyHtml = items.map(it => {
+                const isGood = it.issue.toLowerCase().includes('good');
+                const imgCell = it.photoUrl
+                    ? `<img class="pdf-pq-img" src="${tsEscape(it.photoUrl)}" data-orig-src="${tsEscape(it.photoUrl)}" alt="${tsEscape(it.issue)}" loading="eager" referrerpolicy="no-referrer">`
+                    : `<div class="pdf-no-photo">No photo URL</div>`;
+
+                return `
+                    <div class="pdf-pq-card">
+                        <div class="pdf-pq-title ${isGood ? 'good' : ''}">${tsEscape(it.issue)}</div>
+                        <table class="pdf-pq-table">
+                            <tr>
+                                <td class="pdf-pq-photo-td">${imgCell}</td>
+                                <td class="pdf-pq-text-td">
+                                    <div class="pdf-col-head">Possible Cause</div>
+                                    <div class="pdf-col-body">${tsEscape(it.cause || '-')}</div>
+                                </td>
+                                <td class="pdf-pq-text-td">
+                                    <div class="pdf-col-head">Possible Countermeasure</div>
+                                    <div class="pdf-col-body">${tsEscape(it.countermeasure || '-')}</div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                `;
+            }).join('');
+        }
+    } else {
+        bodyHtml = `<div class="pdf-pre">${tsEscape(buildReportText())}</div>`;
+    }
+
+    sheet.innerHTML = `
+        <div class="pdf-header">
+            <img class="pdf-logo" src="${NORDSON_LOGO_URL}" data-orig-src="${NORDSON_LOGO_URL}" alt="Nordson Logo" loading="eager" referrerpolicy="no-referrer">
+            <div>
+                <h1>Nordson UWP Report</h1>
+                <div class="pdf-meta">${tsEscape(tabLabels[currentTab] || currentTab.toUpperCase())} · User: ${tsEscape(user)} · Generated: ${tsEscape(now)}</div>
+            </div>
+        </div>
+        ${bodyHtml}
+        <div class="pdf-footer">Developed by Samanyar Tongnat (Nordson Polymer Processing Systems)</div>
+    `;
+
+    const origText = btn.innerText;
+    btn.disabled = true;
+    btn.innerText = "Loading...";
+
+    waitForPdfImages(sheet, 10000).then(() => {
+        try {
+            window.print();
+        } catch (e) {
+            alert('Please open this link in Chrome or Safari and use Share / Print → Save as PDF.');
+        } finally {
+            btn.disabled = false;
+            btn.innerText = origText;
+        }
+    });
+}
+
+initBsgEvents();
+loadMaintChecks();
+renderMaintenance();
+renderTsAll();
+</script>
+
+</body>
+</html>
