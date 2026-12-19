@@ -1,0 +1,86 @@
+[
+  {
+    "issue": "Good pellets",
+    "photoUrl": "https://lh3.googleusercontent.com/d/1AgEIzsy8knM71wW5fjxIT_6tDY8TYgfV",
+    "cause": "-Good process control\n-Good machine condition",
+    "countermeasure": ""
+  },
+  {
+    "issue": "Issue 1: Agglomeration and Large Clusters",
+    "photoUrl": "https://lh3.googleusercontent.com/d/1uhDQIGOvhz4szX2AruJBPFLZbKNU328d",
+    "cause": "-The product is too hot\n-Quench water is too hot\n-Low quench water flow\n-The product is inherently tacky\n-Die holes are too close",
+    "countermeasure": "-Lower the product temperature\n-Lower the water temperature\n-Check water rate\n-Check for proper surfactant levels, if applicable\n-Make knife adjustment"
+  },
+  {
+    "issue": "Issue 2: Fines and Angel Hair",
+    "photoUrl": "https://lh3.googleusercontent.com/d/1O_RCIvVKjOUROv-_kjoaXBD7q3OuW9ag",
+    "cause": "-Chipped or cracked orifice tips\n-Die holes are partially blocked\n-The shaft is not aligned properly\n-Knife tracking issues",
+    "countermeasure": "-Make knife-to-die adjustment\n-Plug chipped holes\n-Purge die and check flow uniformity\n-Check ID/OD knife coverage on orifice holes\n-Realign pelletiser\n-Refurbish die plate"
+  },
+  {
+    "issue": "Issue 3: Twins, Triplets and Chains",
+    "photoUrl": "https://lh3.googleusercontent.com/d/1xWB5zxnYTiCW3Ulz-Gg57Y6E5A6eNdNz",
+    "cause": "-The product is too hot\n-Quench water is too hot\n-Low quench water flow\n-Knife speed is too high\n-The product is inherently tacky\n-Die holes are too close",
+    "countermeasure": "-Lower product temperature\r\n-Lower temperature\r\n-Check water flow rate\r\n-Reduce knife speed"
+  },
+  {
+    "issue": "Issue 4: Dog bones and Dumbbells",
+    "photoUrl": "https://lh3.googleusercontent.com/d/1LHZgBo3As6HCsILCgFPGzCMIxFBQBUqr",
+    "cause": "-Low viscosity or high MI product\n-Elastic/stretchy product\n-Blades are worn beyond the limit",
+    "countermeasure": "-Make knife clearance adjustment\r\n-Lower quench water temperature\r\n-Ensure the blades’ leading edges are sharp\r\n-Replace knife hub"
+  },
+  {
+    "issue": "Issue 5: Tails",
+    "photoUrl": "https://lh3.googleusercontent.com/d/1-oUrpVjQ0mAF0hgaMvMz0iQixRkfTkDs",
+    "cause": "-Chipped or cracked orifice tips\r\n-The knife-to-die gap is too large\r\n-Die surface is irregular\r\n-The shaft is not aligned properly\r\n-Knife tracking issues",
+    "countermeasure": "-Plug chipped holes\r\n-Make knife adjustment\r\n-Check ID/OD knife coverage on orifice holes\r\n-Realign pelletiser\r\n-Replace and refurbish die plate"
+  },
+  {
+    "issue": "Issue 6: Longs and Elbows",
+    "photoUrl": "https://lh3.googleusercontent.com/d/1j4L9kKi7OYDlfI6ZTwITduDusCaQ_0E6",
+    "cause": "-Knife speed is too slow\r\n-The extrusion rate is too high\r\n-Frozen die holes\r\n-Low melt temperature\r\n-Too few knives on the knife hub",
+    "countermeasure": "-Complete pellet efficiency calculation\r\n-Increase the knife speed\r\n-Reduce the extrusion rate\r\n-Increase the die temperature\r\n-Increase the water temperature\r\n-Restart the pelletiser\r\n-Increase the number of knives"
+  },
+  {
+    "issue": "Issue 7: Internal Voids",
+    "photoUrl": "https://lh3.googleusercontent.com/d/15h2M7MrnfoP-Ty6f-YIRz37qWdy9DmAm",
+    "cause": "-Moisture in the polymer entering pelletiser\n-Entrained gas or volatiles in polymer\n-Quench rate is too fast",
+    "countermeasure": "-Ensure the polymer is dry\r\n-De-gas polymer upstream of pelletiser\r\n-Strip polymer solvents\r\n-Increase quench water temperature"
+  },
+  {
+    "issue": "Issue 8: Dimples",
+    "photoUrl": "https://lh3.googleusercontent.com/d/1PQ8KCw2zmviLZEfCIyqmzcExX0mki7Jf",
+    "cause": "-Shrinkage due to fast quenching",
+    "countermeasure": "-Increase quench water temperature"
+  },
+  {
+    "issue": "Issue 9: Dust",
+    "photoUrl": "https://lh3.googleusercontent.com/d/1VD6bxcB7WcXgW-JNfjf_1l7LlYVwljNR",
+    "cause": "-Product is friable or brittle in solid-state",
+    "countermeasure": "-Slow centrifugal dryer speed; no more than 10%"
+  },
+  {
+    "issue": "Issue 10: Surface or Melt Fracture",
+    "photoUrl": "https://lh3.googleusercontent.com/d/10m0oTRvNHc3CZ9lxFMBajg0fRyQQxbUp",
+    "cause": "-The extrusion rate is too high\r\n-High die-hole shear rate\r\n-The product is too viscous\r\n-Frozen die holes\r\n-Orifice hole final land is scored",
+    "countermeasure": "-Reduce the extrusion rate\r\n-Increase product temperature\r\n-Use a larger hole diameter\r\n-Use a shorter orifice hole final land length\r\n-Increase die plate internal temperature\r\n-Smooth final land surface"
+  },
+  {
+    "issue": "Issue 11: Trash or Shavings",
+    "photoUrl": "https://lh3.googleusercontent.com/d/1LfJXCRzI_sS_3gSIU3j1_tY0TekIflvh",
+    "cause": "-The knife-to-die gap is too large\r\n-Infrequent knife adjustment\r\n-Die face has a build-up of smeared product\r\n-Blades are not ground properly\r\n-Die surface is worn irregularly\r\n-Product is inherently stringy",
+    "countermeasure": "-Make knife adjustment\r\n-Blades are worn beyond the limit\r\n-Ensure the blades’ leading edges are sharp\r\n-Replace the knife hub\r\n-Refurbish the die plate"
+  },
+  {
+    "issue": "Issue 12: Popcorn",
+    "photoUrl": "https://lh3.googleusercontent.com/d/1XXcjEMXkYR2iMDLFznHJSvLf1rZdWZfW",
+    "cause": "-Moisture in polymer entering pelletiser\r\n-Entrained gas or volatiles in polymer\r\n-Quench rate is too fast",
+    "countermeasure": "-Ensure the polymer is dry\r\n-De-gas polymer upstream of pelletiser\r\n-Strip polymer solvents\r\n-Increase quench water temperature"
+  },
+  {
+    "issue": "Issue 13: Non-Uniform Pellets in Length, Size, or Shape",
+    "photoUrl": "https://lh3.googleusercontent.com/d/1ZgHmwc-c-TOdtWvrmIL0P2gkoRHHe9kY",
+    "cause": "-Temperature or viscosity change in product\r\n-Die plate segments are not evenly heated\r\n-Die plate heating manifold inlet/outlet design",
+    "countermeasure": "-Add static or another mixer\n-Check condensate traps or other heating media restrictions at each die plate segment\n-Refurbish die if insulation is lost\n-Finally, use recommended calculations to determine if your die plate orifice holes are open before making other adjustments. This will ensure you are not adjusting your underwater pelletiser to produce optimum pellets at a sub-optimum rate."
+  }
+]
