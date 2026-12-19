@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <base target="_top">
+    <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Nordson UWP Calculator &amp; Lookup</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -25,13 +26,6 @@
         
         .logo-container { text-align: center; margin-bottom: 16px; }
         .logo-container img { width: 140px; height: auto; }
-
-        /* LOGIN STYLES */
-        .login-subtitle { text-align: center; font-size: 12px; color: var(--text-sub); margin: 6px 0 20px; }
-        .btn-login { width: 100%; padding: 14px; border-radius: 14px; font-size: 14px; font-weight: 700; cursor: pointer; border: none; background: var(--primary-dark); color: white; text-transform: uppercase; box-shadow: 0 10px 15px -3px rgba(30, 58, 138, 0.25); transition: 0.2s; margin-top: 6px; }
-        .btn-login:hover { opacity: 0.95; }
-        .btn-login:disabled { opacity: 0.6; cursor: not-allowed; }
-        .login-error { color: var(--danger); background: #fef2f2; border: 1px solid #fecaca; padding: 10px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; text-align: center; margin-top: 12px; }
 
         .user-bar { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--text-sub); margin-bottom: 12px; padding: 6px 10px; background: #f8fafc; border-radius: 10px; border: 1px solid #e2e8f0; }
         .btn-logout { background: transparent; border: none; color: var(--danger); font-weight: 700; font-size: 11px; cursor: pointer; text-transform: uppercase; padding: 2px 6px; }
@@ -255,7 +249,7 @@
         @media print {
             * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
             body { background: #fff !important; padding: 0 !important; margin: 0 !important; display: block !important; }
-            .card, #login-card, #app-card { display: none !important; }
+            .card, #app-card { display: none !important; }
             #pdf-print-sheet {
                 display: block !important;
                 width: 100%;
@@ -289,40 +283,11 @@
 </head>
 <body>
 
-<!-- LOGIN CARD -->
-<div class="card hidden" id="login-card">
-    <div class="logo-container">
-        <img src="https://lh3.googleusercontent.com/d/1c1QHB_kzwqDM_gyaeT5Frh_rFXtzLZ-L" alt="Nordson Logo">
-    </div>
-    <div class="header" style="margin-bottom: 8px;">
-        <h2>Member Login</h2>
-    </div>
-    <p class="login-subtitle">Please sign in to access the Underwater Pelletizer Calculator.</p>
-
-    <form id="login-form" onsubmit="handleLogin(event)">
-        <div class="input-group">
-            <label for="login-user">Login Name</label>
-            <input type="text" id="login-user" placeholder="Enter login name" autocomplete="username" required>
-        </div>
-        <div class="input-group">
-            <label for="login-pass">Password</label>
-            <input type="password" id="login-pass" placeholder="Enter password" autocomplete="current-password" required>
-        </div>
-        <button type="submit" class="btn-login" id="login-btn">Sign In</button>
-        <div id="login-error" class="login-error hidden"></div>
-    </form>
-
-    <div class="interior-footer" style="margin-top: 24px;">
-        <span class="footer-line">Developed by Samanyar Tongnat</span>
-        <span class="footer-line">(Nordson Polymer Processing Systems)</span>
-    </div>
-</div>
-
-<!-- CALCULATOR APP CARD -->
+<!-- CALCULATOR APP CARD (Static GitHub Pages Mode) -->
 <div class="card" id="app-card">
     <div class="user-bar">
-        <span>Signed in as: <strong id="display-user"></strong></span>
-        <button type="button" class="btn-logout" onclick="handleLogout()">Logout</button>
+        <span>Mode: <strong id="display-user">Static GitHub Pages</strong></span>
+        <span style="font-size:10px;color:#059669;font-weight:700;">No Apps Script</span>
     </div>
 
     <div class="logo-container">
@@ -451,7 +416,7 @@
     <div id="quality-calc" class="hidden">
         <div class="header">
             <h2>Pellets Quality Issues</h2>
-            <div class="ts-subtitle" id="pq-source-label">Loading from "pellets quality"...</div>
+            <div class="ts-subtitle" id="pq-source-label">Loading ./data/pellets-quality.json...</div>
         </div>
 
         <div class="pq-toolbar">
@@ -466,7 +431,7 @@
     <div id="bsg-calc" class="hidden">
         <div class="header">
             <h2>Nordson BKG Error Code Lookup</h2>
-            <div class="ts-subtitle" id="bsg-source-label">Loading from "BSG Error Code"...</div>
+            <div class="ts-subtitle" id="bsg-source-label">Loading ./data/bsg-error-codes.json...</div>
         </div>
 
         <div class="bsg-controls-card">
@@ -482,7 +447,7 @@
             <div class="input-group" style="margin-bottom:0;">
                 <label for="bsgCodeSelect">All Error Codes Dropdown <span style="font-weight:500;text-transform:none;" id="bsgSelectHint">0 / 0 codes</span></label>
                 <select id="bsgCodeSelect">
-                    <option value="">-- Loading Sheet "BSG Error Code"... --</option>
+                    <option value="">-- Loading ./data/bsg-error-codes.json... --</option>
                 </select>
             </div>
             <div id="bsgStatusMsg" class="ts-subtitle" style="text-align:left;"></div>
@@ -576,8 +541,11 @@
 
 <script>
 const NORDSON_LOGO_URL = 'https://lh3.googleusercontent.com/d/1c1QHB_kzwqDM_gyaeT5Frh_rFXtzLZ-L';
+const BSG_JSON_URL     = './data/bsg-error-codes.json';
+const PQ_JSON_URL      = './data/pellets-quality.json';
 const BSG_STORAGE_ROWS = 'bkg_bsg_error_rows_v1';
 const BSG_STORAGE_REC  = 'bkg_bsg_error_recent_v1';
+const PQ_STORAGE_ROWS  = 'bkg_pq_rows_v1';
 const MNT_STORAGE_CHK  = 'bkg_mnt_checked_v1';
 
 const MNT_PDF_LINKS = {
@@ -748,51 +716,6 @@ function handlePqImgError(img) {
     img.parentElement.innerHTML = '<div class="pq-no-photo">Photo unavailable</div>';
 }
 
-function handleLogin(event) {
-    event.preventDefault();
-    const user = document.getElementById('login-user').value.trim();
-    const pass = document.getElementById('login-pass').value.trim();
-    const btn = document.getElementById('login-btn');
-    const errDiv = document.getElementById('login-error');
-
-    errDiv.classList.add('hidden');
-    btn.disabled = true;
-    btn.innerText = 'Verifying...';
-
-    google.script.run
-        .withSuccessHandler(function(res) {
-            btn.disabled = false;
-            btn.innerText = 'Sign In';
-
-            if (res && res.success) {
-                document.getElementById('display-user').innerText = res.username;
-                document.getElementById('login-card').classList.add('hidden');
-                document.getElementById('app-card').classList.remove('hidden');
-                loadLiveTroubleshootData();
-                loadLivePelletsQualityData();
-                loadLiveBsgErrorCodeData();
-            } else {
-                errDiv.innerText = (res && res.message) ? res.message : 'Invalid login name or password.';
-                errDiv.classList.remove('hidden');
-            }
-        })
-        .withFailureHandler(function(err) {
-            btn.disabled = false;
-            btn.innerText = 'Sign In';
-            errDiv.innerText = 'Connection error: ' + err.message;
-            errDiv.classList.remove('hidden');
-        })
-        .verifyLogin(user, pass);
-}
-
-function handleLogout() {
-    document.getElementById('login-form').reset();
-    document.getElementById('login-error').classList.add('hidden');
-    document.getElementById('app-card').classList.add('hidden');
-    document.getElementById('app-card').classList.remove('wide');
-    document.getElementById('login-card').classList.remove('hidden');
-}
-
 function switchTab(tab) {
     currentTab = tab;
     document.getElementById('speed-calc').classList.toggle('hidden', tab !== 'speed');
@@ -842,24 +765,6 @@ function calcWater() {
 }
 
 /* TROUBLESHOOTING LOGIC */
-function loadLiveTroubleshootData() {
-    if (window.google && google.script && google.script.run) {
-        google.script.run
-            .withSuccessHandler(function(liveData) {
-                if (Array.isArray(liveData) && liveData.length) {
-                    tsData = liveData;
-                    tsSecIdx = 0;
-                    tsProbIdx = 0;
-                    tsHighlightLetter = null;
-                    const total = liveData.reduce((sum, s) => sum + s.items.length, 0);
-                    document.getElementById('ts-source-label').innerText = `Live from Table 1 · ${liveData.length} Sections · ${total} Entries`;
-                    renderTsAll();
-                }
-            })
-            .getTroubleShootDataForWebApp();
-    }
-}
-
 function tsEscape(str) {
     return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
@@ -980,25 +885,45 @@ function jumpTs(si, pi) {
     renderTsAll();
 }
 
-/* PELLETS QUALITY LOGIC */
-function loadLivePelletsQualityData() {
-    if (window.google && google.script && google.script.run) {
-        google.script.run
-            .withSuccessHandler(function(liveData) {
-                pqData = (Array.isArray(liveData) ? liveData : []).map(it => ({
-                    ...it,
-                    photoUrl: normalizePhotoUrl(it.photoUrl)
-                }));
-                document.getElementById('pq-source-label').innerText =
-                    `Live from "pellets quality" · ${pqData.length} Items`;
-                renderPelletsQuality();
-            })
-            .withFailureHandler(function(err) {
-                document.getElementById('pq-source-label').innerText =
-                    'Error loading "pellets quality": ' + err.message;
-            })
-            .getPelletsQualityDataForWebApp();
+/* PELLETS QUALITY LOGIC (Static JSON + localStorage cache) */
+function applyPqDataset(rows, labelText, saveCache) {
+    pqData = (Array.isArray(rows) ? rows : []).map(it => ({
+        issue: it.issue || it.Issue || '',
+        cause: it.cause || it.Cause || '',
+        countermeasure: it.countermeasure || it.Countermeasure || it.remedy || '',
+        photoUrl: normalizePhotoUrl(it.photoUrl || it.photo || it.Photo || '')
+    }));
+    if (saveCache) {
+        try { localStorage.setItem(PQ_STORAGE_ROWS, JSON.stringify(pqData)); } catch (_) {}
     }
+    document.getElementById('pq-source-label').innerText = labelText;
+    renderPelletsQuality();
+}
+
+function loadStaticPelletsQualityData() {
+    try {
+        const cached = JSON.parse(localStorage.getItem(PQ_STORAGE_ROWS) || 'null');
+        if (Array.isArray(cached) && cached.length) {
+            applyPqDataset(cached, `Cached pellets-quality.json · ${cached.length} Items`, false);
+        }
+    } catch (_) {}
+
+    fetch(PQ_JSON_URL, { cache: 'no-store' })
+        .then(res => {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+        })
+        .then(rows => {
+            const list = Array.isArray(rows) ? rows : (rows.items || rows.data || []);
+            applyPqDataset(list, `Static ./data/pellets-quality.json · ${list.length} Items`, true);
+        })
+        .catch(err => {
+            if (!pqData.length) {
+                document.getElementById('pq-source-label').innerText =
+                    'Could not load ./data/pellets-quality.json (' + err.message + ')';
+                renderPelletsQuality();
+            }
+        });
 }
 
 function showAllPelletsQuality() {
@@ -1017,7 +942,7 @@ function renderPelletsQuality() {
 
     const listEl = document.getElementById('pq-list');
     if (!filtered.length) {
-        listEl.innerHTML = `<div style="text-align:center;color:#64748b;font-size:13px;padding:20px;">No matching pellets quality issues found.</div>`;
+        listEl.innerHTML = `<div style="text-align:center;color:#64748b;font-size:13px;padding:20px;">No pellets quality data available. Verify ./data/pellets-quality.json exists in your repo.</div>`;
         return;
     }
 
@@ -1025,7 +950,7 @@ function renderPelletsQuality() {
         const isGood = item.issue.toLowerCase().includes('good');
         const photoHtml = item.photoUrl
             ? `<img src="${tsEscape(item.photoUrl)}" alt="${tsEscape(item.issue)}" loading="eager" referrerpolicy="no-referrer" onerror="handlePqImgError(this)">`
-            : `<div class="pq-no-photo">No photo URL in Column E</div>`;
+            : `<div class="pq-no-photo">No photo URL</div>`;
 
         return `
         <div class="pq-card">
@@ -1045,7 +970,7 @@ function renderPelletsQuality() {
     }).join('');
 }
 
-/* BSG ERROR CODE LOGIC (Active Sheet "BSG Error Code" only) */
+/* BSG ERROR CODE LOGIC (Static JSON + localStorage cache) */
 function bsgNorm(v) {
     return String(v || '').toLowerCase().replace(/[_\s-]+/g, '');
 }
@@ -1064,7 +989,15 @@ function setBsgStatus(msg) {
 }
 
 function setBsgDataset(rows, saveCache) {
-    bsgState.all = Array.isArray(rows) ? rows : [];
+    bsgState.all = (Array.isArray(rows) ? rows : []).map(r => ({
+        code: String(r.code || r.Code || '').trim(),
+        type: String(r.type || r.Type || '').trim(),
+        detail: String(r.detail || r.message || r.Message || '').trim(),
+        cause: String(r.cause || r.Cause || '').trim(),
+        rectification: String(r.rectification || r.Rectification || '').trim(),
+        subsystem: String(r.subsystem || r.Subsystem || 'GENERAL').trim()
+    })).filter(r => r.code);
+
     if (saveCache) {
         try { localStorage.setItem(BSG_STORAGE_ROWS, JSON.stringify(bsgState.all)); } catch (_) {}
     }
@@ -1105,7 +1038,7 @@ function applyBsgFilters(keepCode) {
 
     const sel = document.getElementById('bsgCodeSelect');
     if (!bsgState.all.length) {
-        sel.innerHTML = '<option value="">-- No rows found in "BSG Error Code" --</option>';
+        sel.innerHTML = '<option value="">-- No rows found in ./data/bsg-error-codes.json --</option>';
         bsgState.selectedCode = '';
         document.getElementById('bsgDetailContainer').innerHTML = '';
         return;
@@ -1221,7 +1154,7 @@ function renderBsgRecent() {
     pills.querySelectorAll('button').forEach(b => b.addEventListener('click', () => selectBsgCode(b.dataset.code)));
 }
 
-function loadLiveBsgErrorCodeData() {
+function loadStaticBsgErrorCodeData() {
     try { bsgState.recent = JSON.parse(localStorage.getItem(BSG_STORAGE_REC) || '[]'); } catch (_) {}
     renderBsgRecent();
 
@@ -1230,26 +1163,29 @@ function loadLiveBsgErrorCodeData() {
         if (Array.isArray(cached) && cached.length) {
             setBsgDataset(cached, false);
             document.getElementById('bsg-source-label').textContent =
-                `Cached "BSG Error Code" · ${cached.length} Items`;
+                `Cached bsg-error-codes.json · ${cached.length} Items`;
         }
     } catch (_) {}
 
-    if (window.google && google.script && google.script.run) {
-        google.script.run
-            .withSuccessHandler(function(liveRows) {
-                const rows = Array.isArray(liveRows) ? liveRows : [];
-                setBsgDataset(rows, true);
-                document.getElementById('bsg-source-label').textContent =
-                    `Live from "BSG Error Code" · ${rows.length} Items`;
-                setBsgStatus(rows.length ? '' : 'No rows found in "BSG Error Code".');
-            })
-            .withFailureHandler(function(err) {
+    fetch(BSG_JSON_URL, { cache: 'no-store' })
+        .then(res => {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+        })
+        .then(rows => {
+            const list = Array.isArray(rows) ? rows : (rows.items || rows.data || []);
+            setBsgDataset(list, true);
+            document.getElementById('bsg-source-label').textContent =
+                `Static ./data/bsg-error-codes.json · ${list.length} Items`;
+            setBsgStatus(list.length ? '' : 'No rows found in ./data/bsg-error-codes.json.');
+        })
+        .catch(err => {
+            if (!bsgState.all.length) {
                 document.getElementById('bsgCodeSelect').innerHTML =
-                    '<option value="">-- Failed to load "BSG Error Code" --</option>';
-                setBsgStatus('Error loading "BSG Error Code": ' + (err && err.message ? err.message : err));
-            })
-            .getBsgErrorCodeDataForWebApp();
-    }
+                    '<option value="">-- Failed to load ./data/bsg-error-codes.json --</option>';
+            }
+            setBsgStatus('Fetch notice: ' + err.message + (bsgState.all.length ? ' (showing cached data)' : ''));
+        });
 }
 
 function initBsgEvents() {
@@ -1494,28 +1430,12 @@ function copyAll() {
     });
 }
 
-function fetchDriveImageDataUrl(url) {
-    return new Promise((resolve) => {
-        if (!(window.google && google.script && google.script.run)) {
-            resolve('');
-            return;
-        }
-        google.script.run
-            .withSuccessHandler(dataUrl => resolve(dataUrl || ''))
-            .withFailureHandler(() => resolve(''))
-            .getDriveImageDataUrl(url);
-    });
-}
-
 function waitForPdfImages(container, timeoutMs) {
     const imgs = Array.from(container.querySelectorAll('img'));
     if (!imgs.length) return Promise.resolve();
 
     const loadOne = (img) => new Promise((resolve) => {
         let done = false;
-        let triedFallback = false;
-        const originalUrl = img.getAttribute('data-orig-src') || img.src;
-
         const finish = () => {
             if (done) return;
             done = true;
@@ -1526,11 +1446,8 @@ function waitForPdfImages(container, timeoutMs) {
             }
         };
 
-        const timer = setTimeout(finish, timeoutMs || 10000);
-        const onSettled = () => {
-            clearTimeout(timer);
-            finish();
-        };
+        const timer = setTimeout(finish, timeoutMs || 8000);
+        const onSettled = () => { clearTimeout(timer); finish(); };
 
         const showUnavailable = () => {
             img.style.display = 'none';
@@ -1543,32 +1460,12 @@ function waitForPdfImages(container, timeoutMs) {
             onSettled();
         };
 
-        const tryFallback = () => {
-            if (done) return;
-            if (triedFallback) {
-                showUnavailable();
-                return;
-            }
-            triedFallback = true;
-            fetchDriveImageDataUrl(originalUrl).then((dataUrl) => {
-                if (done) return;
-                if (dataUrl) {
-                    img.src = dataUrl;
-                } else {
-                    showUnavailable();
-                }
-            });
-        };
-
         img.addEventListener('load', onSettled, { once: true });
-        img.addEventListener('error', tryFallback);
+        img.addEventListener('error', showUnavailable, { once: true });
 
         if (img.complete) {
-            if (img.naturalWidth > 0) {
-                onSettled();
-            } else {
-                tryFallback();
-            }
+            if (img.naturalWidth > 0) onSettled();
+            else showUnavailable();
         }
     });
 
@@ -1604,7 +1501,7 @@ function exportPdfReport() {
             bodyHtml = items.map(it => {
                 const isGood = it.issue.toLowerCase().includes('good');
                 const imgCell = it.photoUrl
-                    ? `<img class="pdf-pq-img" src="${tsEscape(it.photoUrl)}" data-orig-src="${tsEscape(it.photoUrl)}" alt="${tsEscape(it.issue)}" loading="eager" referrerpolicy="no-referrer">`
+                    ? `<img class="pdf-pq-img" src="${tsEscape(it.photoUrl)}" alt="${tsEscape(it.issue)}" loading="eager" referrerpolicy="no-referrer">`
                     : `<div class="pdf-no-photo">No photo URL</div>`;
 
                 return `
@@ -1633,10 +1530,10 @@ function exportPdfReport() {
 
     sheet.innerHTML = `
         <div class="pdf-header">
-            <img class="pdf-logo" src="${NORDSON_LOGO_URL}" data-orig-src="${NORDSON_LOGO_URL}" alt="Nordson Logo" loading="eager" referrerpolicy="no-referrer">
+            <img class="pdf-logo" src="${NORDSON_LOGO_URL}" alt="Nordson Logo" loading="eager" referrerpolicy="no-referrer">
             <div>
                 <h1>Nordson UWP Report</h1>
-                <div class="pdf-meta">${tsEscape(tabLabels[currentTab] || currentTab.toUpperCase())} · User: ${tsEscape(user)} · Generated: ${tsEscape(now)}</div>
+                <div class="pdf-meta">${tsEscape(tabLabels[currentTab] || currentTab.toUpperCase())} · ${tsEscape(user)} · Generated: ${tsEscape(now)}</div>
             </div>
         </div>
         ${bodyHtml}
@@ -1647,7 +1544,7 @@ function exportPdfReport() {
     btn.disabled = true;
     btn.innerText = "Loading...";
 
-    waitForPdfImages(sheet, 10000).then(() => {
+    waitForPdfImages(sheet, 8000).then(() => {
         try {
             window.print();
         } catch (e) {
@@ -1658,11 +1555,13 @@ function exportPdfReport() {
         }
     });
 }
-document.getElementById('display-user').innerText = 'Guest';
+
 initBsgEvents();
 loadMaintChecks();
 renderMaintenance();
 renderTsAll();
+loadStaticPelletsQualityData();
+loadStaticBsgErrorCodeData();
 </script>
 
 </body>
