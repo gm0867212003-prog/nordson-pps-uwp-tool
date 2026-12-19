@@ -290,7 +290,7 @@
 <body>
 
 <!-- LOGIN CARD -->
-<div class="card" id="login-card">
+<div class="card hidden" id="login-card">
     <div class="logo-container">
         <img src="https://lh3.googleusercontent.com/d/1c1QHB_kzwqDM_gyaeT5Frh_rFXtzLZ-L" alt="Nordson Logo">
     </div>
@@ -319,7 +319,7 @@
 </div>
 
 <!-- CALCULATOR APP CARD -->
-<div class="card hidden" id="app-card">
+<div class="card" id="app-card">
     <div class="user-bar">
         <span>Signed in as: <strong id="display-user"></strong></span>
         <button type="button" class="btn-logout" onclick="handleLogout()">Logout</button>
@@ -1658,7 +1658,7 @@ function exportPdfReport() {
         }
     });
 }
-
+document.getElementById('display-user').innerText = 'Guest';
 initBsgEvents();
 loadMaintChecks();
 renderMaintenance();
